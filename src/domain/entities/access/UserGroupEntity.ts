@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,8 +11,8 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class UserGroup extends BaseEntity {
-    private _user_id: UUID | undefined;
-    private _group_id: UUID | undefined;
+    private _user_id!: UUID;
+    private _group_id!: UUID;
 
     public static create<T extends UserGroup>(
         this: new () => T,
@@ -21,10 +21,12 @@ class UserGroup extends BaseEntity {
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -58,22 +60,22 @@ class UserGroup extends BaseEntity {
         return instance;
     }
 
-    get user_id(): UUID | undefined {
+    get user_id(): UUID {
         return this._user_id;
     }
 
-    set user_id(new_user_id: UUID) {
+    private set user_id(new_user_id: UUID) {
         const notNullValidate = notNullValidator.validate("user_id", new_user_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._user_id = new_user_id;
     }
 
-    get group_id(): UUID | undefined {
+    get group_id(): UUID {
         return this._group_id;
     }
 
-    set group_id(new_group_id: UUID) {
+    private set group_id(new_group_id: UUID) {
         const notNullValidate = notNullValidator.validate("group_id", new_group_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

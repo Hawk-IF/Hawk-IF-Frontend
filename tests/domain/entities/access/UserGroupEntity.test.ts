@@ -1,11 +1,20 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import UserGroup from "@/src/domain/entities/access/UserGroupEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeUserGroupData,
     makeUserGroupCreateArgs,
     makeUserGroupReconstructArgs
 } from "./UserGroupEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
 
 describe("UserGroup", () => {
     let userGroupCreate: UserGroup;
@@ -24,6 +33,7 @@ describe("UserGroup", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedUserGroupData = makeUserGroupData();
 
+            expect(userGroupCreate.id).toBeInstanceOf(UUID);
             expect(userGroupCreate.created_at).toBeInstanceOf(Date);
             expect(userGroupCreate.updated_at).toBeInstanceOf(Date);
             expect(userGroupCreate.created_by).toEqual(expectedUserGroupData.created_by);
@@ -56,42 +66,48 @@ describe("UserGroup", () => {
     });
 
     describe("user_id", () => {
-        test("deve definir user_id pelo setter", () => {
-            const cleanUserGroup = new UserGroup();
+        test("deve definir user_id durante a criação da entidade", () => {
             const user_id = new UUID("6b791d45-9d81-416d-afb4-87eefe075f4f");
 
-            cleanUserGroup.user_id = user_id;
+            const userGroup = UserGroup.create(
+                ...makeUserGroupCreateArgs({ user_id })
+            );
 
-            expect(cleanUserGroup.user_id).toBe(user_id);
+            expect(userGroup.user_id).toBe(user_id);
         });
 
         test("deve lançar ValidatorException quando user_id for null", () => {
-            const cleanUserGroup = new UserGroup();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUserGroup.user_id = null as any;
-            }).toThrow();
+                UserGroup.create(
+                    ...makeUserGroupCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        user_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("group_id", () => {
-        test("deve definir group_id pelo setter", () => {
-            const cleanUserGroup = new UserGroup();
+        test("deve definir group_id durante a criação da entidade", () => {
             const group_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
 
-            cleanUserGroup.group_id = group_id;
+            const userGroup = UserGroup.create(
+                ...makeUserGroupCreateArgs({ group_id })
+            );
 
-            expect(cleanUserGroup.group_id).toBe(group_id);
+            expect(userGroup.group_id).toBe(group_id);
         });
 
         test("deve lançar ValidatorException quando group_id for null", () => {
-            const cleanUserGroup = new UserGroup();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUserGroup.group_id = null as any;
-            }).toThrow();
+                UserGroup.create(
+                    ...makeUserGroupCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        group_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -12,13 +12,13 @@ import Email from "../../valueObjects/Email";
 import UUID from "../../valueObjects/UUID";
 
 class User extends BaseEntity {
-    private _name: string | undefined;
-    private _photo_url: string | null | undefined;
-    private _registration: string | undefined;
-    private _email: Email | undefined;
-    private _campus_id: UUID | undefined;
-    private _last_login: Date | null | undefined;
-    private _is_staff: boolean = false;
+    private _name!: string;
+    private _photo_url!: string | null;
+    private _registration!: string;
+    private _email!: Email;
+    private _campus_id!: UUID;
+    private _last_login!: Date | null;
+    private _is_staff!: boolean;
 
     public static create<T extends User>(
         this: new () => T,
@@ -28,14 +28,16 @@ class User extends BaseEntity {
         email: Email,
         campus_id: UUID,
         last_login: Date | null,
-        is_staff: boolean,
+        is_staff: boolean | undefined,
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -46,7 +48,7 @@ class User extends BaseEntity {
         instance.email = email;
         instance.campus_id = campus_id;
         instance.last_login = last_login;
-        instance.is_staff = is_staff;
+        instance.is_staff = is_staff ?? false;
 
         return instance;
     }
@@ -84,63 +86,63 @@ class User extends BaseEntity {
         return instance;
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._name = new_name;
     }
 
-    get photo_url(): string | null | undefined {
+    get photo_url(): string | null {
         return this._photo_url;
     }
 
-    set photo_url(new_photo_url: string | null) {
+    private set photo_url(new_photo_url: string | null) {
         this._photo_url = new_photo_url;
     }
 
-    get registration(): string | undefined {
+    get registration(): string {
         return this._registration;
     }
 
-    set registration(new_registration: string) {
+    private set registration(new_registration: string) {
         const notNullValidate = notNullValidator.validate("registration", new_registration);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._registration = new_registration;
     }
 
-    get email(): Email | undefined {
+    get email(): Email {
         return this._email;
     }
 
-    set email(new_email: Email) {
+    private set email(new_email: Email) {
         const notNullValidate = notNullValidator.validate("email", new_email);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._email = new_email;
     }
 
-    get campus_id(): UUID | undefined {
+    get campus_id(): UUID {
         return this._campus_id;
     }
 
-    set campus_id(new_campus_id: UUID) {
+    private set campus_id(new_campus_id: UUID) {
         const notNullValidate = notNullValidator.validate("campus_id", new_campus_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._campus_id = new_campus_id;
     }
 
-    get last_login(): Date | null | undefined {
+    get last_login(): Date | null {
         return this._last_login;
     }
 
-    set last_login(new_last_login: Date | null) {
+    private set last_login(new_last_login: Date | null) {
         this._last_login = new_last_login;
     }
 
@@ -148,7 +150,7 @@ class User extends BaseEntity {
         return this._is_staff;
     }
 
-    set is_staff(new_is_staff: boolean) {
+    private set is_staff(new_is_staff: boolean) {
         this._is_staff = new_is_staff;
     }
 }

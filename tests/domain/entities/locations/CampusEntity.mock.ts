@@ -1,6 +1,6 @@
 import Campus from "@/src/domain/entities/locations/CampusEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type CampusDataProps = BaseDataProps & {
     name: string;

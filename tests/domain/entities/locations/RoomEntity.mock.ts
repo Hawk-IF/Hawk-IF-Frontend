@@ -2,7 +2,7 @@ import Room from "@/src/domain/entities/locations/RoomEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
 import { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
 import { RoomsTypes } from "@/src/domain/entities/enums/RoomsTypes";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type RoomDataProps = BaseDataProps & {
     name: string;

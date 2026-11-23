@@ -1,7 +1,7 @@
 import Device from "@/src/domain/entities/devices/DeviceEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
 import { DevicesTypes } from "@/src/domain/entities/enums/DevicesTypes";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type DeviceDataProps = BaseDataProps & {
     name: string;

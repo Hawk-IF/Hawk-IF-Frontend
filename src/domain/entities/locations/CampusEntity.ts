@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,9 +11,9 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Campus extends BaseEntity {
-    private _name: string | undefined;
-    private _acronym: string | undefined;
-    private _institution_id: UUID | undefined;
+    private _name!: string;
+    private _acronym!: string;
+    private _institution_id!: UUID;
 
     public static create<T extends Campus>(
         this: new () => T,
@@ -23,10 +23,12 @@ class Campus extends BaseEntity {
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -67,7 +69,7 @@ class Campus extends BaseEntity {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
@@ -78,7 +80,7 @@ class Campus extends BaseEntity {
         return this._acronym;
     }
 
-    set acronym(new_acronym: string) {
+    private set acronym(new_acronym: string) {
         const notNullValidate = notNullValidator.validate("acronym", new_acronym);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
@@ -89,7 +91,7 @@ class Campus extends BaseEntity {
         return this._institution_id;
     }
 
-    set institution_id(new_institution_id: UUID) {
+    private set institution_id(new_institution_id: UUID) {
         const notNullValidate = notNullValidator.validate("institution_id", new_institution_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

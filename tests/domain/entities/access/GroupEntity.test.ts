@@ -1,5 +1,15 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Group from "@/src/domain/entities/access/GroupEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeGroupData,
     makeGroupCreateArgs,
@@ -23,6 +33,7 @@ describe("Group", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedGroupData = makeGroupData();
 
+            expect(groupCreate.id).toBeInstanceOf(UUID);
             expect(groupCreate.created_at).toBeInstanceOf(Date);
             expect(groupCreate.updated_at).toBeInstanceOf(Date);
             expect(groupCreate.created_by).toEqual(expectedGroupData.created_by);
@@ -53,22 +64,27 @@ describe("Group", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanGroup = new Group();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Grupo de Teste";
 
-            cleanGroup.name = name;
+            const group = Group.create(
+                name,
+                null,
+                null
+            );
 
-            expect(cleanGroup.name).toBe(name);
+            expect(group.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanGroup = new Group();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanGroup.name = null as any;
-            }).toThrow();
+                Group.create(
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    null as unknown as any,
+                    null,
+                    null
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

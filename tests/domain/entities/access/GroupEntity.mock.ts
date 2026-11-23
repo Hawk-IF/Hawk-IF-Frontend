@@ -1,5 +1,5 @@
 import Group from "@/src/domain/entities/access/GroupEntity";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type GroupDataProps = BaseDataProps & {
     name: string;

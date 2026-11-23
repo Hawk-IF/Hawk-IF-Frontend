@@ -1,13 +1,24 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Room from "@/src/domain/entities/locations/RoomEntity";
+
+// Enums
+import { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
+import { RoomsTypes } from "@/src/domain/entities/enums/RoomsTypes";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeRoomData,
     makeRoomCreateArgs,
     makeRoomReconstructArgs,
 } from "./RoomEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
-import { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
-import { RoomsTypes } from "@/src/domain/entities/enums/RoomsTypes";
 
 describe("Room", () => {
     let roomCreate: Room;
@@ -26,6 +37,7 @@ describe("Room", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedRoomData = makeRoomData();
 
+            expect(roomCreate.id).toBeInstanceOf(UUID);
             expect(roomCreate.created_at).toBeInstanceOf(Date);
             expect(roomCreate.updated_at).toBeInstanceOf(Date);
             expect(roomCreate.created_by).toEqual(expectedRoomData.created_by);
@@ -66,115 +78,131 @@ describe("Room", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Laboratório de Informática";
 
-            cleanRoom.name = name;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ name })
+            );
 
-            expect(cleanRoom.name).toBe(name);
+            expect(room.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanRoom = new Room();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanRoom.name = null as any;
-            }).toThrow();
+                Room.create(
+                    ...makeRoomCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("floor_id", () => {
-        test("deve definir floor_id pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir floor_id durante a criação da entidade", () => {
             const floor_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
 
-            cleanRoom.floor_id = floor_id;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ floor_id })
+            );
 
-            expect(cleanRoom.floor_id).toBe(floor_id);
+            expect(room.floor_id).toBe(floor_id);
         });
 
         test("deve lançar ValidatorException quando floor_id for null", () => {
-            const cleanRoom = new Room();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanRoom.floor_id = null as any;
-            }).toThrow();
+                Room.create(
+                    ...makeRoomCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        floor_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("number", () => {
-        test("deve definir number pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir number durante a criação da entidade", () => {
             const number = 101;
 
-            cleanRoom.number = number;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ number })
+            );
 
-            expect(cleanRoom.number).toBe(number);
+            expect(room.number).toBe(number);
         });
 
         test("deve lançar ValidatorException quando number for null", () => {
-            const cleanRoom = new Room();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanRoom.number = null as any;
-            }).toThrow();
+                Room.create(
+                    ...makeRoomCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        number: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("status", () => {
-        test("deve definir status pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir status durante a criação da entidade", () => {
             const status = RoomsStatus.FREE;
 
-            cleanRoom.status = status;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ status })
+            );
 
-            expect(cleanRoom.status).toBe(status);
+            expect(room.status).toBe(status);
         });
 
         test("deve definir como padrão o valor INACCESSIBLE", () => {
-            const cleanRoom = new Room();
+            const room = Room.create(
+                ...makeRoomCreateArgs({ status: undefined })
+            );
 
-            expect(cleanRoom.status).toBe(RoomsStatus.INACCESSIBLE);
+            expect(room.status).toBe(RoomsStatus.INACCESSIBLE);
         });
     });
 
     describe("type", () => {
-        test("deve definir type pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir type durante a criação da entidade", () => {
             const type = RoomsTypes.LABORATORY;
 
-            cleanRoom.type = type;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ type })
+            );
 
-            expect(cleanRoom.type).toBe(type);
+            expect(room.type).toBe(type);
         });
 
         test("deve definir como padrão o valor CLASSROOM", () => {
-            const cleanRoom = new Room();
+            const room = Room.create(
+                ...makeRoomCreateArgs({ type: undefined })
+            );
 
-            expect(cleanRoom.type   ).toBe(RoomsTypes.CLASSROOM);
+            expect(room.type).toBe(RoomsTypes.CLASSROOM);
         });
     });
 
     describe("capacity", () => {
-        test("deve definir capacity pelo setter", () => {
-            const cleanRoom = new Room();
+        test("deve definir capacity durante a criação da entidade", () => {
             const capacity = 30;
 
-            cleanRoom.capacity = capacity;
+            const room = Room.create(
+                ...makeRoomCreateArgs({ capacity })
+            );
 
-            expect(cleanRoom.capacity).toBe(capacity);
+            expect(room.capacity).toBe(capacity);
         });
 
-        test("deve aceitar null no setter de capacity", () => {
-            const cleanRoom = new Room();
+        test("deve aceitar null em capacity durante a criação da entidade", () => {
+            const room = Room.create(
+                ...makeRoomCreateArgs({ capacity: null })
+            );
 
-            cleanRoom.capacity = null;
-
-            expect(cleanRoom.capacity).toBeNull();
+            expect(room.capacity).toBeNull();
         });
     });
 });

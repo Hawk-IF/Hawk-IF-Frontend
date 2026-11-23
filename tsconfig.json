@@ -24,7 +24,6 @@
 
     "paths": {
       "@/*": ["./*"],
-      "@core/*": ["./src/core/*"],
       "@application/*": ["./src/application/*"],
       "@domain/*": ["./src/domain/*"],
       "@infra/*": ["./src/infraestructure/*"],

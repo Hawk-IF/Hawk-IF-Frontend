@@ -1,5 +1,12 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Institution from "@/src/domain/entities/locations/InstitutionEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Mocks
 import {
     makeInstitutionData,
     makeInstitutionCreateArgs,
@@ -55,42 +62,48 @@ describe("Institution", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanInstitution = new Institution();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Instituto Federal do Rio Grande do Norte";
 
-            cleanInstitution.name = name;
+            const institution = Institution.create(
+                ...makeInstitutionCreateArgs({ name })
+            );
 
-            expect(cleanInstitution.name).toBe(name);
+            expect(institution.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanInstitution = new Institution();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanInstitution.name = null as any;
-            }).toThrow();
+                Institution.create(
+                    ...makeInstitutionCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("acronym", () => {
-        test("deve definir acronym pelo setter", () => {
-            const cleanInstitution = new Institution();
+        test("deve definir acronym durante a criação da entidade", () => {
             const acronym = "IFRN";
 
-            cleanInstitution.acronym = acronym;
+            const institution = Institution.create(
+                ...makeInstitutionCreateArgs({ acronym })
+            );
 
-            expect(cleanInstitution.acronym).toBe(acronym);
+            expect(institution.acronym).toBe(acronym);
         });
 
         test("deve lançar ValidatorException quando acronym for null", () => {
-            const cleanInstitution = new Institution();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanInstitution.acronym = null as any;
-            }).toThrow();
+                Institution.create(
+                    ...makeInstitutionCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        acronym: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

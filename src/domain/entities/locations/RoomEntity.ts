@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -15,28 +15,30 @@ import { RoomsStatus } from "../enums/RoomsStatus";
 import { RoomsTypes } from "../enums/RoomsTypes";
 
 class Room extends BaseEntity {
-    private _name: string | undefined;
-    private _floor_id: UUID | undefined;
-    private _number: number | undefined;
-    private _status: RoomsStatus = RoomsStatus.INACCESSIBLE;
-    private _type: RoomsTypes = RoomsTypes.CLASSROOM;
-    private _capacity: number | null | undefined;
+    private _name!: string;
+    private _floor_id!: UUID;
+    private _number!: number;
+    private _status!: RoomsStatus;
+    private _type!: RoomsTypes;
+    private _capacity!: number | null;
 
     public static create<T extends Room>(
         this: new () => T,
         name: string,
         floor_id: UUID,
         number: number,
-        status: RoomsStatus,
-        type: RoomsTypes,
+        status: RoomsStatus | undefined,
+        type: RoomsTypes | undefined,
         capacity: number,
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -44,8 +46,8 @@ class Room extends BaseEntity {
         instance.name = name;
         instance.floor_id = floor_id;
         instance.number = number;
-        instance.status = status;
-        instance.type = type;
+        instance.status = status ?? RoomsStatus.INACCESSIBLE;
+        instance.type = type ?? RoomsTypes.CLASSROOM;
         instance.capacity = capacity;
 
         return instance;
@@ -82,33 +84,33 @@ class Room extends BaseEntity {
         return instance;
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._name = new_name;
     }
 
-    get floor_id(): UUID | undefined {
+    get floor_id(): UUID {
         return this._floor_id;
     }
 
-    set floor_id(new_floor_id: UUID) {
+    private set floor_id(new_floor_id: UUID) {
         const notNullValidate = notNullValidator.validate("floor_id", new_floor_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._floor_id = new_floor_id;
     }
 
-    get number(): number | undefined {
+    get number(): number {
         return this._number;
     }
 
-    set number(new_number: number) {
+    private set number(new_number: number) {
         const notNullValidate = notNullValidator.validate("number", new_number);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
@@ -119,7 +121,7 @@ class Room extends BaseEntity {
         return this._status;
     }
 
-    set status(new_status: RoomsStatus) {
+    private set status(new_status: RoomsStatus) {
         this._status = new_status;
     }
 
@@ -127,15 +129,15 @@ class Room extends BaseEntity {
         return this._type;
     }
 
-    set type(new_type: RoomsTypes) {
+    private set type(new_type: RoomsTypes) {
         this._type = new_type;
     }
 
-    get capacity(): number | null | undefined {
+    get capacity(): number | null {
         return this._capacity;
     }
 
-    set capacity(new_capacity: number | null) {
+    private set capacity(new_capacity: number | null) {
         this._capacity = new_capacity;
     }
 }

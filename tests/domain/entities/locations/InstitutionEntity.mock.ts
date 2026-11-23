@@ -1,5 +1,5 @@
 import Institution from "@/src/domain/entities/locations/InstitutionEntity";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type InstitutionDataProps = BaseDataProps & {
     name: string;

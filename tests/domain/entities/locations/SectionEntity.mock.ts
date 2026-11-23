@@ -1,6 +1,6 @@
 import Section from "@/src/domain/entities/locations/SectionEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type SectionDataProps = BaseDataProps & {
     name: string;

@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,7 +11,7 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Group extends BaseEntity {
-    private _name: string | undefined;
+    private _name!: string;
 
     public static create<T extends Group>(
         this: new () => T,
@@ -20,9 +20,11 @@ class Group extends BaseEntity {
         updated_by: UUID | null,
     ): T {
         const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
         const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow
         instance.updated_at = dateNow
         instance.created_by = created_by
@@ -53,11 +55,11 @@ class Group extends BaseEntity {
         return instance
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

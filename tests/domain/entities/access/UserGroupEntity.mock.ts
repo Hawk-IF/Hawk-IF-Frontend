@@ -1,6 +1,6 @@
 import UserGroup from "@/src/domain/entities/access/UserGroupEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type UserGroupDataProps = BaseDataProps & {
     user_id: UUID;

@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
-import ValidatorException, { type TErrorValidator } from "@/src/domain/exceptions/ValidatorException";
-import { TErrorCodes } from "@/src/domain/exceptions/BaseException";
+import ValidatorException, { type TErrorValidator } from "@domain/exceptions/ValidatorException";
+import { TErrorCodes } from "@domain/exceptions/BaseException";
 
 const FakeErros: TErrorValidator[] = [
     {field: "FakeField_1", message: "FakeMessage_1"},

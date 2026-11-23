@@ -1,12 +1,21 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import User from "@/src/domain/entities/access/UserEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+import Email from "@/src/domain/valueObjects/Email";
+
+// Mocks
 import {
     makeUserData,
     makeUserCreateArgs,
     makeUserReconstructArgs
 } from "./UserEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
-import Email from "@/src/domain/valueObjects/Email";
 
 describe("User", () => {
     let userCreate: User;
@@ -25,6 +34,7 @@ describe("User", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedUserData = makeUserData();
 
+            expect(userCreate.id).toBeInstanceOf(UUID);
             expect(userCreate.created_at).toBeInstanceOf(Date);
             expect(userCreate.updated_at).toBeInstanceOf(Date);
             expect(userCreate.created_by).toEqual(expectedUserData.created_by);
@@ -32,10 +42,10 @@ describe("User", () => {
             expect(userCreate.name).toBe(expectedUserData.name);
             expect(userCreate.photo_url).toBe(expectedUserData.photo_url);
             expect(userCreate.registration).toBe(expectedUserData.registration);
-            expect(userCreate.is_staff).toBe(expectedUserData.is_staff);
             expect(userCreate.email).toEqual(expectedUserData.email);
             expect(userCreate.campus_id).toEqual(expectedUserData.campus_id);
             expect(userCreate.last_login).toEqual(expectedUserData.last_login);
+            expect(userCreate.is_staff).toBe(expectedUserData.is_staff);
         });
 
         test("deve inicializar created_at e updated_at com a mesma instância de Date", () => {
@@ -67,137 +77,152 @@ describe("User", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanUser = new User();
-            const name = "John Doe";
+        test("deve definir name durante a criação da entidade", () => {
+            const name = "Novo nome";
 
-            cleanUser.name = name;
+            const user = User.create(
+                ...makeUserCreateArgs({ name })
+            );
 
-            expect(cleanUser.name).toBe(name);
+            expect(user.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanUser = new User();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUser.name = null as any;
-            }).toThrow();
+                User.create(
+                    ...makeUserCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("photo_url", () => {
-        test("deve definir photo_url pelo setter", () => {
-            const cleanUser = new User();
-            const photo_url = "https://example.com/photo.png";
+        test("deve definir photo_url durante a criação da entidade", () => {
+            const photo_url = "https://exemplo.com/nova-foto.png";
 
-            cleanUser.photo_url = photo_url;
+            const user = User.create(
+                ...makeUserCreateArgs({ photo_url })
+            );
 
-            expect(cleanUser.photo_url).toBe(photo_url);
+            expect(user.photo_url).toBe(photo_url);
         });
 
-        test("deve aceitar null no setter de photo_url", () => {
-            const cleanUser = new User();
+        test("deve aceitar photo_url como null", () => {
+            const user = User.create(
+                ...makeUserCreateArgs({ photo_url: null })
+            );
 
-            cleanUser.photo_url = null;
-
-            expect(cleanUser.photo_url).toBeNull();
+            expect(user.photo_url).toBeNull();
         });
     });
 
     describe("registration", () => {
-        test("deve definir registration pelo setter", () => {
-            const cleanUser = new User();
-            const registration = "20241014000000";
+        test("deve definir registration durante a criação da entidade", () => {
+            const registration = "202610450099";
 
-            cleanUser.registration = registration;
+            const user = User.create(
+                ...makeUserCreateArgs({ registration })
+            );
 
-            expect(cleanUser.registration).toBe(registration);
+            expect(user.registration).toBe(registration);
         });
 
         test("deve lançar ValidatorException quando registration for null", () => {
-            const cleanUser = new User();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUser.registration = null as any;
-            }).toThrow();
+                User.create(
+                    ...makeUserCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        registration: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("email", () => {
-        test("deve definir email pelo setter", () => {
-            const cleanUser = new User();
-            const email = new Email("user@example.com");
+        test("deve definir email durante a criação da entidade", () => {
+            const email = new Email("novo.email@academico.edu.br");
 
-            cleanUser.email = email;
+            const user = User.create(
+                ...makeUserCreateArgs({ email })
+            );
 
-            expect(cleanUser.email).toBe(email);
+            expect(user.email).toBe(email);
         });
 
         test("deve lançar ValidatorException quando email for null", () => {
-            const cleanUser = new User();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUser.email = null as any;
-            }).toThrow();
+                User.create(
+                    ...makeUserCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        email: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("campus_id", () => {
-        test("deve definir campus_id pelo setter", () => {
-            const cleanUser = new User();
-            const campus_id = new UUID("6b791d45-9d81-416d-afb4-87eefe075f4f");
+        test("deve definir campus_id durante a criação da entidade", () => {
+            const campus_id = new UUID("550e8400-e29b-41d4-a716-446655440000");
 
-            cleanUser.campus_id = campus_id;
+            const user = User.create(
+                ...makeUserCreateArgs({ campus_id })
+            );
 
-            expect(cleanUser.campus_id).toBe(campus_id);
+            expect(user.campus_id).toBe(campus_id);
         });
 
         test("deve lançar ValidatorException quando campus_id for null", () => {
-            const cleanUser = new User();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanUser.campus_id = null as any;
-            }).toThrow();
+                User.create(
+                    ...makeUserCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        campus_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("last_login", () => {
-        test("deve definir last_login pelo setter", () => {
-            const cleanUser = new User();
-            const last_login = new Date();
+        test("deve definir last_login durante a criação da entidade", () => {
+            const last_login = new Date("2026-11-20T10:30:00.000Z");
 
-            cleanUser.last_login = last_login;
+            const user = User.create(
+                ...makeUserCreateArgs({ last_login })
+            );
 
-            expect(cleanUser.last_login).toBe(last_login);
+            expect(user.last_login).toBe(last_login);
         });
 
-        test("deve aceitar null no setter de last_login", () => {
-            const cleanUser = new User();
+        test("deve aceitar last_login como null", () => {
+            const user = User.create(
+                ...makeUserCreateArgs({ last_login: null })
+            );
 
-            cleanUser.last_login = null;
-
-            expect(cleanUser.last_login).toBeNull();
+            expect(user.last_login).toBeNull();
         });
     });
 
     describe("is_staff", () => {
-        test("deve definir is_staff pelo setter", () => {
-            const cleanUser = new User();
-            const is_staff = true;
+        test("deve definir is_staff como true durante a criação da entidade", () => {
+            const user = User.create(
+                ...makeUserCreateArgs({ is_staff: true })
+            );
 
-            cleanUser.is_staff = is_staff;
-
-            expect(cleanUser.is_staff).toBe(is_staff);
+            expect(user.is_staff).toBe(true);
         });
 
-        test("o valor padrão de is_staff é false", () => {
-            const cleanUser = new User();
+        test("deve definir is_staff como false durante a criação da entidade", () => {
+            const user = User.create(
+                ...makeUserCreateArgs({ is_staff: false })
+            );
 
-            expect(cleanUser.is_staff).toBeFalsy();
+            expect(user.is_staff).toBe(false);
         });
     });
 });

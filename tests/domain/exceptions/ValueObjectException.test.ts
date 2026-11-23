@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
-import ValueObjectException from "@/src/domain/exceptions/ValueObjectException";
-import { TErrorCodes } from "@/src/domain/exceptions/BaseException";
+import ValueObjectException from "@domain/exceptions/ValueObjectException";
+import { TErrorCodes } from "@domain/exceptions/BaseException";
 
 describe("ValueObjectException", () => {
     test("throw lança erro 'ValueObjectException'", () => {

@@ -1,12 +1,23 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Device from "@/src/domain/entities/devices/DeviceEntity";
+
+// Enums
+import { DevicesTypes } from "@/src/domain/entities/enums/DevicesTypes";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeDeviceData,
     makeDeviceCreateArgs,
     makeDeviceReconstructArgs
 } from "./DeviceEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
-import { DevicesTypes } from "@/src/domain/entities/enums/DevicesTypes";
 
 describe("Device", () => {
     let deviceCreate: Device;
@@ -25,6 +36,7 @@ describe("Device", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedDeviceData = makeDeviceData();
 
+            expect(deviceCreate.id).toBeInstanceOf(UUID);
             expect(deviceCreate.created_at).toBeInstanceOf(Date);
             expect(deviceCreate.updated_at).toBeInstanceOf(Date);
             expect(deviceCreate.created_by).toEqual(expectedDeviceData.created_by);
@@ -63,101 +75,114 @@ describe("Device", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanDevice = new Device();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Sensor de Presença";
 
-            cleanDevice.name = name;
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ name })
+            );
 
-            expect(cleanDevice.name).toBe(name);
+            expect(device.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanDevice = new Device();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanDevice.name = null as any;
-            }).toThrow();
+                Device.create(
+                    ...makeDeviceCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("ip", () => {
-        test("deve definir ip pelo setter", () => {
-            const cleanDevice = new Device();
+        test("deve definir ip durante a criação da entidade", () => {
             const ip = "192.168.0.100";
 
-            cleanDevice.ip = ip;
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ ip })
+            );
 
-            expect(cleanDevice.ip).toBe(ip);
+            expect(device.ip).toBe(ip);
         });
 
         test("deve lançar ValidatorException quando ip for null", () => {
-            const cleanDevice = new Device();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanDevice.ip = null as any;
-            }).toThrow();
+                Device.create(
+                    ...makeDeviceCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        ip: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("mask", () => {
-        test("deve definir mask pelo setter", () => {
-            const cleanDevice = new Device();
+        test("deve definir mask durante a criação da entidade", () => {
             const mask = "255.255.255.0";
 
-            cleanDevice.mask = mask;
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ mask })
+            );
 
-            expect(cleanDevice.mask).toBe(mask);
+            expect(device.mask).toBe(mask);
         });
 
         test("deve lançar ValidatorException quando mask for null", () => {
-            const cleanDevice = new Device();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanDevice.mask = null as any;
-            }).toThrow();
+                Device.create(
+                    ...makeDeviceCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        mask: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("room_id", () => {
-        test("deve definir room_id pelo setter", () => {
-            const cleanDevice = new Device();
+        test("deve definir room_id durante a criação da entidade", () => {
             const room_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
 
-            cleanDevice.room_id = room_id;
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ room_id })
+            );
 
-            expect(cleanDevice.room_id).toBe(room_id);
+            expect(device.room_id).toBe(room_id);
         });
 
-        test("deve aceitar null no setter de room_id", () => {
-            const cleanDevice = new Device();
+        test("deve aceitar room_id como null", () => {
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ room_id: null })
+            );
 
-            cleanDevice.room_id = null;
-
-            expect(cleanDevice.room_id).toBeNull();
+            expect(device.room_id).toBeNull();
         });
     });
 
     describe("type", () => {
-        test("deve definir type pelo setter", () => {
-            const cleanDevice = new Device();
+        test("deve definir type durante a criação da entidade", () => {
             const type = DevicesTypes.SENSORS;
 
-            cleanDevice.type = type;
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ type })
+            );
 
-            expect(cleanDevice.type).toBe(type);
+            expect(device.type).toBe(type);
         });
 
         test("deve lançar ValidatorException quando type for null", () => {
-            const cleanDevice = new Device();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanDevice.type = null as any;
-            }).toThrow();
+                Device.create(
+                    ...makeDeviceCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        type: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

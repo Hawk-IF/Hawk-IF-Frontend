@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,8 +11,8 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Institution extends BaseEntity {
-    private _name: string | undefined;
-    private _acronym: string | undefined;
+    private _name!: string;
+    private _acronym!: string;
 
     public static create<T extends Institution>(
         this: new () => T,
@@ -21,10 +21,12 @@ class Institution extends BaseEntity {
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -58,22 +60,22 @@ class Institution extends BaseEntity {
         return instance;
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._name = new_name;
     }
 
-    get acronym(): string | undefined {
+    get acronym(): string {
         return this._acronym;
     }
 
-    set acronym(new_acronym: string) {
+    private set acronym(new_acronym: string) {
         const notNullValidate = notNullValidator.validate("acronym", new_acronym);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

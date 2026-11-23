@@ -8,7 +8,8 @@ export type TErrorValidator = {
 class ValidatorException extends BaseException {
     constructor (
         errors: TErrorValidator[] = [],
-        message: string = "Falha na validação."
+        message: string = "Falha na validação.",
+        options?: ErrorOptions,
     ) {
         const customMessage: string = errors.length > 0 
             ? `${message} - ${
@@ -20,7 +21,8 @@ class ValidatorException extends BaseException {
         super(
             "ValidatorException",
             customMessage,
-            TErrorCodes.ERR_VALIDATOR
+            TErrorCodes.ERR_VALIDATOR,
+            options
         )
     }
 }

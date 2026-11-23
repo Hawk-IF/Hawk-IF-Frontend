@@ -1,11 +1,20 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Campus from "@/src/domain/entities/locations/CampusEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeCampusData,
     makeCampusCreateArgs,
     makeCampusReconstructArgs,
 } from "./CampusEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
 
 describe("Campus", () => {
     let campusCreate: Campus;
@@ -24,6 +33,7 @@ describe("Campus", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedCampusData = makeCampusData();
 
+            expect(campusCreate.id).toBeInstanceOf(UUID);
             expect(campusCreate.created_at).toBeInstanceOf(Date);
             expect(campusCreate.updated_at).toBeInstanceOf(Date);
             expect(campusCreate.created_by).toEqual(expectedCampusData.created_by);
@@ -58,62 +68,71 @@ describe("Campus", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanCampus = new Campus();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Campus Central";
 
-            cleanCampus.name = name;
+            const campus = Campus.create(
+                ...makeCampusCreateArgs({ name })
+            );
 
-            expect(cleanCampus.name).toBe(name);
+            expect(campus.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanCampus = new Campus();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanCampus.name = null as any;
-            }).toThrow();
+                Campus.create(
+                    ...makeCampusCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("acronym", () => {
-        test("deve definir acronym pelo setter", () => {
-            const cleanCampus = new Campus();
+        test("deve definir acronym durante a criação da entidade", () => {
             const acronym = "CC";
 
-            cleanCampus.acronym = acronym;
+            const campus = Campus.create(
+                ...makeCampusCreateArgs({ acronym })
+            );
 
-            expect(cleanCampus.acronym).toBe(acronym);
+            expect(campus.acronym).toBe(acronym);
         });
 
         test("deve lançar ValidatorException quando acronym for null", () => {
-            const cleanCampus = new Campus();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanCampus.acronym = null as any;
-            }).toThrow();
+                Campus.create(
+                    ...makeCampusCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        acronym: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("institution_id", () => {
-        test("deve definir institution_id pelo setter", () => {
-            const cleanCampus = new Campus();
+        test("deve definir institution_id durante a criação da entidade", () => {
             const institution_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
 
-            cleanCampus.institution_id = institution_id;
+            const campus = Campus.create(
+                ...makeCampusCreateArgs({ institution_id })
+            );
 
-            expect(cleanCampus.institution_id).toBe(institution_id);
+            expect(campus.institution_id).toBe(institution_id);
         });
 
         test("deve lançar ValidatorException quando institution_id for null", () => {
-            const cleanCampus = new Campus();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanCampus.institution_id = null as any;
-            }).toThrow();
+                Campus.create(
+                    ...makeCampusCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        institution_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

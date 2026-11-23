@@ -1,8 +1,8 @@
 import { describe, test, expect } from "vitest";
 import BaseValueObject from "@domain/valueObjects/BaseValueObject";
 import ValueObjectException from "@domain/exceptions/ValueObjectException";
-import UUID from "@/src/domain/valueObjects/UUID";
-import Email from "@/src/domain/valueObjects/Email";
+import UUID from "@domain/valueObjects/UUID";
+import Email from "@domain/valueObjects/Email";
 
 class FakeValueObject extends BaseValueObject<string> {
     protected _brand: string = "FakeValueObject";

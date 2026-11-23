@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,25 +11,27 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Floor extends BaseEntity {
-    private _number: number = 0;
-    private _section_id: UUID | undefined;
+    private _number!: number;
+    private _section_id!: UUID;
 
     public static create<T extends Floor>(
         this: new () => T,
-        number: number,
+        number: number | undefined,
         section_id: UUID,
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
         instance.updated_by = updated_by;
-        instance.number = number;
+        instance.number = number ?? 0;
         instance.section_id = section_id;
 
         return instance;
@@ -62,7 +64,7 @@ class Floor extends BaseEntity {
         return this._number;
     }
 
-    set number(new_number: number) {
+    private set number(new_number: number) {
         this._number = new_number;
     }
 
@@ -70,7 +72,7 @@ class Floor extends BaseEntity {
         return this._section_id;
     }
 
-    set section_id(new_section_id: UUID) {
+    private set section_id(new_section_id: UUID) {
         const notNullValidate = notNullValidator.validate("section_id", new_section_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

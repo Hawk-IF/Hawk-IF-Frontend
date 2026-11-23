@@ -1,5 +1,4 @@
 export enum TErrorCodes {
-    ERR_DOMAIN = "ERR_DOMAIN",
     ERR_VALIDATOR = "ERR_VALIDATOR",
     ERR_VALUE_OBJECT = "ERR_VALUE_OBJECT"
 }
@@ -8,9 +7,10 @@ abstract class BaseException extends Error{
     constructor (
         name: string,
         message: string,
-        protected readonly _errorCode: TErrorCodes
+        protected readonly _errorCode: TErrorCodes,
+        options?: ErrorOptions,
     ) {
-        super(message)
+        super(message, options)
         this.name = name
         this._errorCode = _errorCode
 

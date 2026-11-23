@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -11,9 +11,9 @@ import notNullValidator from "../../validators/NotNullValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Event extends BaseEntity {
-    private _name: string | undefined;
-    private _description: string | null | undefined;
-    private _scheduling_id: UUID | undefined;
+    private _name!: string;
+    private _description!: string | null;
+    private _scheduling_id!: UUID;
 
     public static create<T extends Event>(
         this: new () => T,
@@ -23,10 +23,12 @@ class Event extends BaseEntity {
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -63,30 +65,30 @@ class Event extends BaseEntity {
         return instance;
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._name = new_name;
     }
 
-    get description(): string | null | undefined {
+    get description(): string | null {
         return this._description;
     }
 
-    set description(new_description: string | null) {
+    private set description(new_description: string | null) {
         this._description = new_description;
     }
 
-    get scheduling_id(): UUID | undefined {
+    get scheduling_id(): UUID {
         return this._scheduling_id;
     }
 
-    set scheduling_id(new_scheduling_id: UUID) {
+    private set scheduling_id(new_scheduling_id: UUID) {
         const notNullValidate = notNullValidator.validate("scheduling_id", new_scheduling_id);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

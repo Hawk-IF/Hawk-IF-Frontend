@@ -1,5 +1,5 @@
 // Entities
-import BaseEntity from "../mixins/BaseEntity";
+import BaseEntity from "../BaseEntity";
 
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
@@ -14,11 +14,11 @@ import UUID from "../../valueObjects/UUID";
 import type { DevicesTypes } from "../enums/DevicesTypes";
 
 class Device extends BaseEntity {
-    private _name: string | undefined;
-    private _ip: string | undefined;
-    private _mask: string | undefined;
-    private _room_id: UUID | null | undefined;
-    private _type: DevicesTypes | undefined;
+    private _name!: string;
+    private _ip!: string;
+    private _mask!: string;
+    private _room_id!: UUID | null;
+    private _type!: DevicesTypes;
 
     public static create<T extends Device>(
         this: new () => T,
@@ -30,10 +30,12 @@ class Device extends BaseEntity {
         created_by: UUID | null,
         updated_by: UUID | null,
     ): T {
-        const instance = new this();
+        const instance = new this()
+        const uuid = new UUID(crypto.randomUUID())
 
-        const dateNow = new Date();
+        const dateNow = new Date()
 
+        instance._id = uuid
         instance.created_at = dateNow;
         instance.updated_at = dateNow;
         instance.created_by = created_by;
@@ -76,52 +78,52 @@ class Device extends BaseEntity {
         return instance;
     }
 
-    get name(): string | undefined {
+    get name(): string {
         return this._name;
     }
 
-    set name(new_name: string) {
+    private set name(new_name: string) {
         const notNullValidate = notNullValidator.validate("name", new_name);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._name = new_name;
     }
 
-    get ip(): string | undefined {
+    get ip(): string {
         return this._ip;
     }
 
-    set ip(new_ip: string) {
+    private set ip(new_ip: string) {
         const notNullValidate = notNullValidator.validate("ip", new_ip);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._ip = new_ip;
     }
 
-    get mask(): string | undefined {
+    get mask(): string {
         return this._mask;
     }
 
-    set mask(new_mask: string) {
+    private set mask(new_mask: string) {
         const notNullValidate = notNullValidator.validate("mask", new_mask);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 
         this._mask = new_mask;
     }
 
-    get room_id(): UUID | null | undefined {
+    get room_id(): UUID | null {
         return this._room_id;
     }
 
-    set room_id(new_room_id: UUID | null) {
+    private set room_id(new_room_id: UUID | null) {
         this._room_id = new_room_id;
     }
 
-    get type(): DevicesTypes | undefined {
+    get type(): DevicesTypes {
         return this._type;
     }
 
-    set type(new_type: DevicesTypes) {
+    private set type(new_type: DevicesTypes) {
         const notNullValidate = notNullValidator.validate("type", new_type);
         if (notNullValidate) throw new ValidatorException([notNullValidate]);
 

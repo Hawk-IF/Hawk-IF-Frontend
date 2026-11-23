@@ -1,7 +1,7 @@
 import User from "@/src/domain/entities/access/UserEntity";
 import Email from "@/src/domain/valueObjects/Email";
 import UUID from "@/src/domain/valueObjects/UUID";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type UserDataProps = BaseDataProps & {
     name: string;

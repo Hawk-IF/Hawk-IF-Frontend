@@ -1,11 +1,20 @@
 import { describe, test, expect, beforeEach } from "vitest";
+
+// Entities
 import Section from "@/src/domain/entities/locations/SectionEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeSectionData,
     makeSectionCreateArgs,
     makeSectionReconstructArgs,
 } from "./SectionEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
 
 describe("Section", () => {
     let sectionCreate: Section;
@@ -24,6 +33,7 @@ describe("Section", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedSectionData = makeSectionData();
 
+            expect(sectionCreate.id).toBeInstanceOf(UUID);
             expect(sectionCreate.created_at).toBeInstanceOf(Date);
             expect(sectionCreate.updated_at).toBeInstanceOf(Date);
             expect(sectionCreate.created_by).toEqual(expectedSectionData.created_by);
@@ -56,42 +66,48 @@ describe("Section", () => {
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanSection = new Section();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Bloco Administrativo";
 
-            cleanSection.name = name;
+            const section = Section.create(
+                ...makeSectionCreateArgs({ name })
+            );
 
-            expect(cleanSection.name).toBe(name);
+            expect(section.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanSection = new Section();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanSection.name = null as any;
-            }).toThrow();
+                Section.create(
+                    ...makeSectionCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        name: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("campus_id", () => {
-        test("deve definir campus_id pelo setter", () => {
-            const cleanSection = new Section();
+        test("deve definir campus_id durante a criação da entidade", () => {
             const campus_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
 
-            cleanSection.campus_id = campus_id;
+            const section = Section.create(
+                ...makeSectionCreateArgs({ campus_id })
+            );
 
-            expect(cleanSection.campus_id).toBe(campus_id);
+            expect(section.campus_id).toBe(campus_id);
         });
 
         test("deve lançar ValidatorException quando campus_id for null", () => {
-            const cleanSection = new Section();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanSection.campus_id = null as any;
-            }).toThrow();
+                Section.create(
+                    ...makeSectionCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        campus_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

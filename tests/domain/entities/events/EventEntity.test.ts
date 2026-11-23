@@ -1,11 +1,20 @@
-import { describe, test, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+
+// Entities
 import Event from "@/src/domain/entities/events/EventEntity";
+
+// Exceptions
+import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+
+// Value Objects
+import UUID from "@/src/domain/valueObjects/UUID";
+
+// Mocks
 import {
     makeEventData,
     makeEventCreateArgs,
     makeEventReconstructArgs,
 } from "./EventEntity.mock";
-import UUID from "@/src/domain/valueObjects/UUID";
 
 describe("Event", () => {
     let eventCreate: Event;
@@ -24,13 +33,16 @@ describe("Event", () => {
         test("deve inicializar todos os atributos", () => {
             const expectedEventData = makeEventData();
 
+            expect(eventCreate.id).toBeInstanceOf(UUID);
+            expect(eventCreate.name).toBe(expectedEventData.name);
+            expect(eventCreate.description).toBe(expectedEventData.description);
+            expect(eventCreate.scheduling_id).toEqual(
+                expectedEventData.scheduling_id,
+            );
             expect(eventCreate.created_at).toBeInstanceOf(Date);
             expect(eventCreate.updated_at).toBeInstanceOf(Date);
             expect(eventCreate.created_by).toEqual(expectedEventData.created_by);
             expect(eventCreate.updated_by).toEqual(expectedEventData.updated_by);
-            expect(eventCreate.name).toBe(expectedEventData.name);
-            expect(eventCreate.description).toBe(expectedEventData.description);
-            expect(eventCreate.scheduling_id).toEqual(expectedEventData.scheduling_id);
         });
 
         test("deve inicializar created_at e updated_at com a mesma instância de Date", () => {
@@ -47,72 +59,87 @@ describe("Event", () => {
             const expectedEventData = makeEventData();
 
             expect(eventReconstruct.id).toEqual(expectedEventData.id);
-            expect(eventReconstruct.created_at).toEqual(expectedEventData.created_at);
-            expect(eventReconstruct.updated_at).toEqual(expectedEventData.updated_at);
-            expect(eventReconstruct.created_by).toEqual(expectedEventData.created_by);
-            expect(eventReconstruct.updated_by).toEqual(expectedEventData.updated_by);
             expect(eventReconstruct.name).toBe(expectedEventData.name);
-            expect(eventReconstruct.description).toBe(expectedEventData.description);
-            expect(eventReconstruct.scheduling_id).toEqual(expectedEventData.scheduling_id);
+            expect(eventReconstruct.description).toBe(
+                expectedEventData.description,
+            );
+            expect(eventReconstruct.scheduling_id).toEqual(
+                expectedEventData.scheduling_id,
+            );
+            expect(eventReconstruct.created_at).toEqual(
+                expectedEventData.created_at,
+            );
+            expect(eventReconstruct.updated_at).toEqual(
+                expectedEventData.updated_at,
+            );
+            expect(eventReconstruct.created_by).toEqual(
+                expectedEventData.created_by,
+            );
+            expect(eventReconstruct.updated_by).toEqual(
+                expectedEventData.updated_by,
+            );
         });
     });
 
     describe("name", () => {
-        test("deve definir name pelo setter", () => {
-            const cleanEvent = new Event();
+        test("deve definir name durante a criação da entidade", () => {
             const name = "Evento de Integração";
 
-            cleanEvent.name = name;
+            const event = Event.create(...makeEventCreateArgs({ name }));
 
-            expect(cleanEvent.name).toBe(name);
+            expect(event.name).toBe(name);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
-            const cleanEvent = new Event();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanEvent.name = null as any;
-            }).toThrow();
+                Event.create(
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    ...makeEventCreateArgs({ name: null as any }),
+                );
+            }).toThrow(ValidatorException);
         });
     });
 
     describe("description", () => {
-        test("deve definir description pelo setter", () => {
-            const cleanEvent = new Event();
+        test("deve definir description durante a criação da entidade", () => {
             const description = "Descrição do evento";
 
-            cleanEvent.description = description;
+            const event = Event.create(
+                ...makeEventCreateArgs({ description }),
+            );
 
-            expect(cleanEvent.description).toBe(description);
+            expect(event.description).toBe(description);
         });
 
-        test("deve aceitar null no setter de description", () => {
-            const cleanEvent = new Event();
+        test("deve aceitar null em description durante a criação da entidade", () => {
+            const event = Event.create(
+                ...makeEventCreateArgs({ description: null }),
+            );
 
-            cleanEvent.description = null;
-
-            expect(cleanEvent.description).toBeNull();
+            expect(event.description).toBeNull();
         });
     });
 
     describe("scheduling_id", () => {
-        test("deve definir scheduling_id pelo setter", () => {
-            const cleanEvent = new Event();
-            const scheduling_id = new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479");
+        test("deve definir scheduling_id durante a criação da entidade", () => {
+            const scheduling_id = new UUID(
+                "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            );
 
-            cleanEvent.scheduling_id = scheduling_id;
+            const event = Event.create(
+                ...makeEventCreateArgs({ scheduling_id }),
+            );
 
-            expect(cleanEvent.scheduling_id).toBe(scheduling_id);
+            expect(event.scheduling_id).toEqual(scheduling_id);
         });
 
         test("deve lançar ValidatorException quando scheduling_id for null", () => {
-            const cleanEvent = new Event();
-
             expect(() => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                cleanEvent.scheduling_id = null as any;
-            }).toThrow();
+                Event.create(
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    ...makeEventCreateArgs({ scheduling_id: null as any }),
+                );
+            }).toThrow(ValidatorException);
         });
     });
 });

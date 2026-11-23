@@ -1,6 +1,6 @@
 import Scheduling from "@/src/domain/entities/schedulings/SchedulingEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
-import { type BaseDataProps, makeBaseData } from "../mixins/BaseEntity.mock";
+import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type SchedulingDataProps = BaseDataProps & {
     user_id: UUID;

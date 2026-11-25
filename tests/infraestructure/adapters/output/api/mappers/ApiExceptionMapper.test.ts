@@ -3,8 +3,8 @@ import ApiExceptionMapper from "@api/mappers/ApiExceptionMapper";
 import { ApiException } from "@api/exceptions/ApiException";
 
 // Application Exceptions
-import { UnauthorizedException } from "@application/exceptions/UnauthorizedException";
-import { ForbiddenException } from "@application/exceptions/ForbiddenException";
+import { SessionExpiredException } from "@/src/application/exceptions/SessionExpiredException";
+import { AccessDeniedException } from "@/src/application/exceptions/AccessDeniedException";
 import { ResourceNotFoundException } from "@application/exceptions/ResourceNotFoundException";
 import { ConflictException } from "@application/exceptions/ConflictException";
 
@@ -32,21 +32,21 @@ describe("ApiExceptionMapper", () => {
             expect(() => mapper.map(unknownError)).toThrow(unknownError);
         });
 
-        test("deve mapear status 401 para UnauthorizedException preservando o cause", () => {
+        test("deve mapear status 401 para SessionExpiredException preservando o cause", () => {
             const apiError = new ApiException("Não autorizado", 401);
 
             const result = mapper.map(apiError);
 
-            expect(result).toBeInstanceOf(UnauthorizedException);
+            expect(result).toBeInstanceOf(SessionExpiredException);
             expect(result.cause).toBe(apiError);
         });
 
-        test("deve mapear status 403 para ForbiddenException preservando o cause", () => {
+        test("deve mapear status 403 para AccessDeniedException preservando o cause", () => {
             const apiError = new ApiException("Acesso negado", 403);
 
             const result = mapper.map(apiError);
 
-            expect(result).toBeInstanceOf(ForbiddenException);
+            expect(result).toBeInstanceOf(AccessDeniedException);
             expect(result.cause).toBe(apiError);
         });
 

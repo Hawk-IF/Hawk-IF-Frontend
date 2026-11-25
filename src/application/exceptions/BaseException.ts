@@ -1,28 +1,26 @@
 export enum TErrorCodes {
-    ERR_UNAUTHORIZED = "ERR_UNAUTHORIZED",
-    ERR_FORBIDDEN = "ERR_FORBIDDEN",
-    ERR_RESOURCE_NOT_FOUND = "ERR_RESOURCE_NOT_FOUND",
-    ERR_CONFLICT = "ERR_CONFLICT",
-    ERR_EXTERNAL_SERVICE_UNAVAILABLE = "ERR_EXTERNAL_SERVICE_UNAVAILABLE",
-    ERR_EXTERNAL_SERVICE_ERROR = "ERR_EXTERNAL_SERVICE_ERROR",
+  ERR_SESSION_EXPIRED = "ERR_SESSION_EXPIRED",
+  ERR_ACCESS_DENIED = "ERR_ACCESS_DENIED",
+  ERR_RESOURCE_NOT_FOUND = "ERR_RESOURCE_NOT_FOUND",
+  ERR_CONFLICT = "ERR_CONFLICT",
 }
+
 abstract class BaseException extends Error {
-    constructor(
-        name: string,
-        message: string,
-        protected readonly _errorCode: TErrorCodes,
-        options?: ErrorOptions,
-    ) {
-        super(message, options);
+  constructor(
+    message: string,
+    protected readonly _errorCode: TErrorCodes,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
 
-        this.name = name;
+    this.name = new.target.name;
 
-        Object.setPrototypeOf(this, new.target.prototype);
-    }
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
 
-    get errorCode(): TErrorCodes {
-        return this._errorCode;
-    }
+  get errorCode(): TErrorCodes {
+    return this._errorCode;
+  }
 }
 
 export default BaseException;

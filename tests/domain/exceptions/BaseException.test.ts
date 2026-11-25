@@ -7,7 +7,6 @@ class FakeDomainException extends BaseException {
         options?: ErrorOptions,
     ) {
         super(
-            "FakeDomainException1",
             message,
             TErrorCodes.ERR_VALIDATOR,
             options,
@@ -36,10 +35,10 @@ describe("BaseException (Domain)", () => {
         expect(fakeDomainException).toBeInstanceOf(Error);
     });
 
-    test("armazena o nome passado para a exception", () => {
+    test("armazena o nome passado para a exception conforme o nome da classe", () => {
         const fakeDomainException = new FakeDomainException();
 
-        expect(fakeDomainException.name).toBe("FakeDomainException1");
+        expect(fakeDomainException.name).toBe("FakeDomainException");
     });
 
     test("o lançamento do erro retorna mensagem passada", () => {

@@ -7,7 +7,6 @@ class FakeApplicationException extends BaseException {
         options?: ErrorOptions,
     ) {
         super(
-            "FakeApplicationException1",
             message,
             TErrorCodes.ERR_RESOURCE_NOT_FOUND,
             options,
@@ -36,10 +35,10 @@ describe("BaseException", () => {
         expect(fakeApplicationException).toBeInstanceOf(Error);
     });
 
-    test("armazena o nome passado para a exception", () => {
+    test("armazena o nome passado para a exception conforme o nome da classe", () => {
         const fakeApplicationException = new FakeApplicationException();
 
-        expect(fakeApplicationException.name).toBe("FakeApplicationException1");
+        expect(fakeApplicationException.name).toBe("FakeApplicationException");
     });
 
     test("o lançamento do erro retorna mensagem passada", () => {

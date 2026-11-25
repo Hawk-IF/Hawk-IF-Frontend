@@ -6,7 +6,7 @@ class FakeApiException extends BaseException {
         message: string = "FakeApiException1_Message",
         options?: ErrorOptions,
     ) {
-        super("FakeApiException1", message, TErrorCodes.ERR_API, options);
+        super(message, TErrorCodes.ERR_API, options);
     }
 }
 
@@ -29,10 +29,10 @@ describe("BaseException (API)", () => {
         expect(fakeApiException).toBeInstanceOf(Error);
     });
 
-    test("armazena o nome passado para a exception", () => {
+    test("armazena o nome passado para a exception conforme o nome da classe", () => {
         const fakeApiException = new FakeApiException();
 
-        expect(fakeApiException.name).toBe("FakeApiException1");
+        expect(fakeApiException.name).toBe("FakeApiException");
     });
 
     test("o lançamento do erro retorna mensagem passada", () => {

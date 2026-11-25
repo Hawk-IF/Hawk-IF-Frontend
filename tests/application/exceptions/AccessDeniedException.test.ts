@@ -1,18 +1,18 @@
 import { describe, test, expect } from "vitest";
-import { ForbiddenException } from "@application/exceptions/ForbiddenException";
+import { AccessDeniedException } from "@/src/application/exceptions/AccessDeniedException";
 import { TErrorCodes } from "@application/exceptions/BaseException";
 
-describe("ForbiddenException", () => {
-    test("throw lança erro 'ForbiddenException'", () => {
-        const exception = new ForbiddenException();
+describe("AccessDeniedException", () => {
+    test("throw lança erro 'AccessDeniedException'", () => {
+        const exception = new AccessDeniedException();
 
         expect(() => {
             throw exception;
-        }).toThrow(ForbiddenException);
+        }).toThrow(AccessDeniedException);
     });
 
     test("o lançamento do erro retorna uma mensagem de erro", () => {
-        const exception = new ForbiddenException(
+        const exception = new AccessDeniedException(
             "Acesso negado ao recurso solicitado.",
         );
 
@@ -22,7 +22,7 @@ describe("ForbiddenException", () => {
     });
 
     test("caso não seja passado nenhum parâmetro para o construtor, o erro lançado retorna uma mensagem padrão", () => {
-        const exception = new ForbiddenException();
+        const exception = new AccessDeniedException();
 
         expect(() => {
             throw exception;
@@ -30,8 +30,8 @@ describe("ForbiddenException", () => {
     });
 
     test("código de erro corresponde à exception", () => {
-        const exception = new ForbiddenException();
+        const exception = new AccessDeniedException();
 
-        expect(exception.errorCode).toBe(TErrorCodes.ERR_FORBIDDEN);
+        expect(exception.errorCode).toBe(TErrorCodes.ERR_ACCESS_DENIED);
     });
 });

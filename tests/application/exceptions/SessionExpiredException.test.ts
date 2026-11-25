@@ -1,18 +1,18 @@
 import { describe, test, expect } from "vitest";
-import { UnauthorizedException } from "@application/exceptions/UnauthorizedException";
+import { SessionExpiredException } from "@/src/application/exceptions/SessionExpiredException";
 import { TErrorCodes } from "@application/exceptions/BaseException";
 
-describe("UnauthorizedException", () => {
-    test("throw lança erro 'UnauthorizedException'", () => {
-        const exception = new UnauthorizedException();
+describe("SessionExpiredException", () => {
+    test("throw lança erro 'SessionExpiredException'", () => {
+        const exception = new SessionExpiredException();
 
         expect(() => {
             throw exception;
-        }).toThrow(UnauthorizedException);
+        }).toThrow(SessionExpiredException);
     });
 
     test("o lançamento do erro retorna uma mensagem de erro", () => {
-        const exception = new UnauthorizedException(
+        const exception = new SessionExpiredException(
             "Token de acesso expirado ou inválido.",
         );
 
@@ -22,16 +22,16 @@ describe("UnauthorizedException", () => {
     });
 
     test("caso não seja passado nenhum parâmetro para o construtor, o erro lançado retorna uma mensagem padrão", () => {
-        const exception = new UnauthorizedException();
+        const exception = new SessionExpiredException();
 
         expect(() => {
             throw exception;
-        }).toThrow("Usuário não autenticado.");
+        }).toThrow("Sua sessão expirou. Faça login novamente para continuar.");
     });
 
     test("código de erro corresponde à exception", () => {
-        const exception = new UnauthorizedException();
+        const exception = new SessionExpiredException();
 
-        expect(exception.errorCode).toBe(TErrorCodes.ERR_UNAUTHORIZED);
+        expect(exception.errorCode).toBe(TErrorCodes.ERR_SESSION_EXPIRED);
     });
 });

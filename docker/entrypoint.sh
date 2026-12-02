@@ -7,7 +7,7 @@ echo "Iniciando aplicação no ambiente: $ENV"
 
 if [ "$ENV" = "production" ] || [ "$ENV" = "staging" ]; then
   npm run build-web
-  exec npm run start-web
+  exec npm run preview-web
 else
   exec npm run web -- --host
 fi

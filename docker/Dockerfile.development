@@ -1,0 +1,30 @@
+FROM node:26.14-slim AS dependencies
+
+WORKDIR /app
+
+COPY package*.json .
+
+RUN npm ci --ignore-scripts
+
+
+FROM node:26.14-slim AS runner
+
+RUN groupadd -g 10001 hawkif && \
+    useradd -u 10001 -g hawkif  -m hawkif
+
+WORKDIR /app
+
+COPY --chown=hawkif:hawkif --from=dependencies /app/node_modules ./node_modules
+
+COPY --chown=hawkif:hawkif . .
+
+COPY --chown=hawkif:hawkif ./docker/entrypoint.sh ./entrypoint.sh
+
+RUN chmod +x /app/entrypoint.sh && chown -R hawkif:hawkif /app
+
+USER hawkif:hawkif
+
+EXPOSE 5173
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+

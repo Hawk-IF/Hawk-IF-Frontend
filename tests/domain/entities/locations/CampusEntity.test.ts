@@ -78,6 +78,15 @@ describe("Campus", () => {
             expect(campus.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Campus.create(...makeCampusCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Campus.create(
@@ -101,6 +110,15 @@ describe("Campus", () => {
             expect(campus.acronym).toBe(acronym);
         });
 
+        test("deve lançar ValidatorException quando acronym for undefined", () => {
+            expect(() => {
+                Campus.create(...makeCampusCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    acronym: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando acronym for null", () => {
             expect(() => {
                 Campus.create(
@@ -122,6 +140,15 @@ describe("Campus", () => {
             );
 
             expect(campus.institution_id).toBe(institution_id);
+        });
+
+        test("deve lançar ValidatorException quando institution_id for undefined", () => {
+            expect(() => {
+                Campus.create(...makeCampusCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    institution_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando institution_id for null", () => {

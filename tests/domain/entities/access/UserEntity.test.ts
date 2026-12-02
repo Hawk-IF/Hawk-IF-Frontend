@@ -44,8 +44,6 @@ describe("User", () => {
             expect(userCreate.registration).toBe(expectedUserData.registration);
             expect(userCreate.email).toEqual(expectedUserData.email);
             expect(userCreate.campus_id).toEqual(expectedUserData.campus_id);
-            expect(userCreate.last_login).toEqual(expectedUserData.last_login);
-            expect(userCreate.is_staff).toBe(expectedUserData.is_staff);
         });
 
         test("deve inicializar created_at e updated_at com a mesma instância de Date", () => {
@@ -71,8 +69,6 @@ describe("User", () => {
             expect(userReconstruct.registration).toBe(expectedUserData.registration);
             expect(userReconstruct.email).toEqual(expectedUserData.email);
             expect(userReconstruct.campus_id).toEqual(expectedUserData.campus_id);
-            expect(userReconstruct.last_login).toEqual(expectedUserData.last_login);
-            expect(userReconstruct.is_staff).toBe(expectedUserData.is_staff);
         });
     });
 
@@ -85,6 +81,15 @@ describe("User", () => {
             );
 
             expect(user.name).toBe(name);
+        });
+
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                User.create(...makeUserCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando name for null", () => {
@@ -110,6 +115,15 @@ describe("User", () => {
             expect(user.photo_url).toBe(photo_url);
         });
 
+        test("deve lançar ValidatorException quando photo_url for undefined", () => {
+            expect(() => {
+                User.create(...makeUserCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    photo_url: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve aceitar photo_url como null", () => {
             const user = User.create(
                 ...makeUserCreateArgs({ photo_url: null })
@@ -130,14 +144,12 @@ describe("User", () => {
             expect(user.registration).toBe(registration);
         });
 
-        test("deve lançar ValidatorException quando registration for null", () => {
+        test("deve lançar ValidatorException quando registration for undefined", () => {
             expect(() => {
-                User.create(
-                    ...makeUserCreateArgs({
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        registration: null as unknown as any,
-                    })
-                );
+                User.create(...makeUserCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    registration: undefined as unknown as any
+                }));
             }).toThrow(ValidatorException);
         });
     });
@@ -151,6 +163,15 @@ describe("User", () => {
             );
 
             expect(user.email).toBe(email);
+        });
+
+        test("deve lançar ValidatorException quando email for undefined", () => {
+            expect(() => {
+                User.create(...makeUserCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    email: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando email for null", () => {
@@ -176,6 +197,15 @@ describe("User", () => {
             expect(user.campus_id).toBe(campus_id);
         });
 
+        test("deve lançar ValidatorException quando campus_id for undefined", () => {
+            expect(() => {
+                User.create(...makeUserCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    campus_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando campus_id for null", () => {
             expect(() => {
                 User.create(
@@ -185,44 +215,6 @@ describe("User", () => {
                     })
                 );
             }).toThrow(ValidatorException);
-        });
-    });
-
-    describe("last_login", () => {
-        test("deve definir last_login durante a criação da entidade", () => {
-            const last_login = new Date("2026-11-20T10:30:00.000Z");
-
-            const user = User.create(
-                ...makeUserCreateArgs({ last_login })
-            );
-
-            expect(user.last_login).toBe(last_login);
-        });
-
-        test("deve aceitar last_login como null", () => {
-            const user = User.create(
-                ...makeUserCreateArgs({ last_login: null })
-            );
-
-            expect(user.last_login).toBeNull();
-        });
-    });
-
-    describe("is_staff", () => {
-        test("deve definir is_staff como true durante a criação da entidade", () => {
-            const user = User.create(
-                ...makeUserCreateArgs({ is_staff: true })
-            );
-
-            expect(user.is_staff).toBe(true);
-        });
-
-        test("deve definir is_staff como false durante a criação da entidade", () => {
-            const user = User.create(
-                ...makeUserCreateArgs({ is_staff: false })
-            );
-
-            expect(user.is_staff).toBe(false);
         });
     });
 });

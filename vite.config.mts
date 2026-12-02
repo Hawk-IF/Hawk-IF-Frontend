@@ -16,9 +16,5 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: [path.resolve(process.cwd(), 'tests/setup.ts')],
-  },
-  build: {
-    outDir: './src/infraestructure/adapters/input/web/dist',
-    emptyOutDir: true
-  },
+  }
 })

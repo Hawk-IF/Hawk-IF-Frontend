@@ -76,6 +76,15 @@ describe("UserGroup", () => {
             expect(userGroup.user_id).toBe(user_id);
         });
 
+        test("deve lançar ValidatorException quando user_id for undefined", () => {
+            expect(() => {
+                UserGroup.create(...makeUserGroupCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    user_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando user_id for null", () => {
             expect(() => {
                 UserGroup.create(
@@ -97,6 +106,15 @@ describe("UserGroup", () => {
             );
 
             expect(userGroup.group_id).toBe(group_id);
+        });
+
+        test("deve lançar ValidatorException quando group_id for undefined", () => {
+            expect(() => {
+                UserGroup.create(...makeUserGroupCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    group_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando group_id for null", () => {

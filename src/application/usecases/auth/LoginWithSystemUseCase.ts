@@ -10,14 +10,21 @@ import requiredStringValidator from "@/src/domain/validators/RequiredStringValid
 import ValidatorException from "@/src/domain/exceptions/ValidatorException";
 
 // Value Objects
-import type Email from "@domain/valueObjects/Email";
+import Email from "@domain/valueObjects/Email";
+
+// Entities
+import type User from "@/src/domain/entities/access/UserEntity";
+import type Group from "@/src/domain/entities/access/GroupEntity";
 
 class LoginWithSystemUseCase implements ILoginWithSystemUseCase {
   constructor(
-    private readonly loginWithSystemRepository: ILoginWithSystemRepository,
+    private readonly LoginWithSystemRepository: ILoginWithSystemRepository,
   ) {}
 
-  async execute(email: Email, password: string): Promise<void> {
+  async execute(
+    email: string,
+    password: string,
+  ): Promise<{ user: User; groups: Group[] }> {
     const validatePasswordString = requiredStringValidator.validate(
       "Senha",
       password,
@@ -27,7 +34,9 @@ class LoginWithSystemUseCase implements ILoginWithSystemUseCase {
       throw new ValidatorException([validatePasswordString]);
     }
 
-    await this.loginWithSystemRepository.login(email, password);
+    const valueEmail = new Email(email);
+
+    return await this.LoginWithSystemRepository.login(valueEmail, password);
   }
 }
 

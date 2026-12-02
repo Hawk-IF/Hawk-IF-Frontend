@@ -1,7 +1,12 @@
 import { beforeAll, afterEach, afterAll, vi } from 'vitest'
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { server } from './server'
+
+window.HTMLElement.prototype.hasPointerCapture = vi.fn();
+window.HTMLElement.prototype.setPointerCapture = vi.fn();
+window.HTMLElement.prototype.releasePointerCapture = vi.fn();
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
 beforeAll(() => {
     server.listen({ onUnhandledRequest: 'error' })

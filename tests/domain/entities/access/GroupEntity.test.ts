@@ -76,14 +76,21 @@ describe("Group", () => {
             expect(group.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Group.create(...makeGroupCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
-                Group.create(
+                Group.create(...makeGroupCreateArgs({
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    null as unknown as any,
-                    null,
-                    null
-                );
+                    name: null as unknown as any
+                }));
             }).toThrow(ValidatorException);
         });
     });

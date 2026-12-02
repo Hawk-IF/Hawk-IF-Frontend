@@ -90,6 +90,15 @@ describe("Event", () => {
             expect(event.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Event.create(...makeEventCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Event.create(
@@ -109,6 +118,15 @@ describe("Event", () => {
             );
 
             expect(event.description).toBe(description);
+        });
+
+        test("deve lançar ValidatorException quando description for undefined", () => {
+            expect(() => {
+                Event.create(...makeEventCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    description: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve aceitar null em description durante a criação da entidade", () => {
@@ -131,6 +149,15 @@ describe("Event", () => {
             );
 
             expect(event.scheduling_id).toEqual(scheduling_id);
+        });
+
+        test("deve lançar ValidatorException quando scheduling_id for undefined", () => {
+            expect(() => {
+                Event.create(...makeEventCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    scheduling_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando scheduling_id for null", () => {

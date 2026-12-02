@@ -43,6 +43,7 @@ describe("Room", () => {
             expect(roomCreate.created_by).toEqual(expectedRoomData.created_by);
             expect(roomCreate.updated_by).toEqual(expectedRoomData.updated_by);
             expect(roomCreate.name).toBe(expectedRoomData.name);
+            expect(roomCreate.description).toBe(expectedRoomData.description);
             expect(roomCreate.floor_id).toEqual(expectedRoomData.floor_id);
             expect(roomCreate.number).toBe(expectedRoomData.number);
             expect(roomCreate.status).toBe(expectedRoomData.status);
@@ -69,6 +70,7 @@ describe("Room", () => {
             expect(roomReconstruct.created_by).toEqual(expectedRoomData.created_by);
             expect(roomReconstruct.updated_by).toEqual(expectedRoomData.updated_by);
             expect(roomReconstruct.name).toBe(expectedRoomData.name);
+            expect(roomReconstruct.description).toBe(expectedRoomData.description);
             expect(roomReconstruct.floor_id).toEqual(expectedRoomData.floor_id);
             expect(roomReconstruct.number).toBe(expectedRoomData.number);
             expect(roomReconstruct.status).toBe(expectedRoomData.status);
@@ -88,6 +90,15 @@ describe("Room", () => {
             expect(room.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Room.create(...makeRoomCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Room.create(
@@ -96,6 +107,27 @@ describe("Room", () => {
                         name: null as unknown as any,
                     })
                 );
+            }).toThrow(ValidatorException);
+        });
+    });
+
+    describe("description", () => {
+        test("deve definir description durante a criação da entidade", () => {
+            const description = "Laboratório de Informática para teste de mock";
+
+            const room = Room.create(
+                ...makeRoomCreateArgs({ description })
+            );
+
+            expect(room.description).toBe(description);
+        });
+
+        test("deve lançar ValidatorException quando description for undefined", () => {
+            expect(() => {
+                Room.create(...makeRoomCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    description: undefined as unknown as any
+                }));
             }).toThrow(ValidatorException);
         });
     });
@@ -109,6 +141,15 @@ describe("Room", () => {
             );
 
             expect(room.floor_id).toBe(floor_id);
+        });
+
+        test("deve lançar ValidatorException quando floor_id for undefined", () => {
+            expect(() => {
+                Room.create(...makeRoomCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    floor_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando floor_id for null", () => {
@@ -132,6 +173,15 @@ describe("Room", () => {
             );
 
             expect(room.number).toBe(number);
+        });
+
+        test("deve lançar ValidatorException quando number for undefined", () => {
+            expect(() => {
+                Room.create(...makeRoomCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    number: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando number for null", () => {
@@ -195,6 +245,15 @@ describe("Room", () => {
             );
 
             expect(room.capacity).toBe(capacity);
+        });
+
+        test("deve lançar ValidatorException quando capacity for undefined", () => {
+            expect(() => {
+                Room.create(...makeRoomCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    capacity: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve aceitar null em capacity durante a criação da entidade", () => {

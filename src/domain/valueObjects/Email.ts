@@ -1,17 +1,15 @@
 import BaseValueObject from "./BaseValueObject";
 
-type TEmail = `${string}@${string}`
+type TEmail = `${string}@${string}`;
 
-class Email extends BaseValueObject<TEmail> {
-    protected _brand: string = "EMAIL";
+class Email extends BaseValueObject<TEmail, string> {
+  protected _brand: string = "EMAIL";
 
-    protected validate(value: TEmail): string | void {
-        const rgx = new RegExp(
-            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
-        );
+  protected validate(value: TEmail): string | void {
+    const rgx = new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
 
-        if (!rgx.test(value)) return `O valor '${value}' não é um Email válido.`
-    }
+    if (!rgx.test(value)) return `O valor '${value}' não é um Email válido.`;
+  }
 }
 
-export default Email
+export default Email;

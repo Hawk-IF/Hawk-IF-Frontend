@@ -26,9 +26,9 @@
       "@/*": ["./*"],
       "@application/*": ["./src/application/*"],
       "@domain/*": ["./src/domain/*"],
-      "@infra/*": ["./src/infraestructure/*"],
-      "@web/*": ["./src/infraestructure/adapters/input/web/*"],
-      "@api/*": ["./src/infraestructure/adapters/output/api/*"],
+      "@infra/*": ["./src/infrastructure/*"],
+      "@web/*": ["./src/infrastructure/adapters/input/web/*"],
+      "@api/*": ["./src/infrastructure/adapters/output/api/*"],
       "@tests/*": ["./tests/*"]
     }
   },

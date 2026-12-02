@@ -1,0 +1,154 @@
+import { createContext, type ReactNode, useContext } from "react";
+
+// DI
+import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
+
+// Entities
+import type User from "@/src/domain/entities/access/UserEntity";
+import type Group from "@/src/domain/entities/access/GroupEntity";
+
+// React Query
+import {
+  useMutation,
+  useQuery,
+  type UseMutationResult,
+  type UseQueryResult,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+type AuthContextValueType = {
+  isAuthenticated: boolean;
+
+  register: UseMutationResult<
+    { user: User; groups: Group[] },
+    Error,
+    { name: string; email: string; password: string; campus_id: string }
+  >;
+  loginWithDevelopment: UseMutationResult<
+    { user: User; groups: Group[] },
+    Error,
+    { email: string }
+  >;
+  loginWithSuap: UseMutationResult<
+    { user: User; groups: Group[] },
+    Error,
+    { accessCode: string }
+  >;
+  loginWithSystem: UseMutationResult<
+    { user: User; groups: Group[] },
+    Error,
+    { email: string; password: string }
+  >;
+  refreshToken: UseMutationResult<void, Error, void>;
+  verifyToken: UseQueryResult<boolean, Error>;
+  logout: UseMutationResult<void, Error, void>;
+};
+
+const AuthContext = createContext<AuthContextValueType | null>(null);
+
+type AuthProviderProps = {
+  children: ReactNode;
+};
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const queryClient = useQueryClient();
+
+  const setAuthStatus = (status: boolean) => {
+    queryClient.setQueryData(["auth", "verify-token"], status);
+  };
+
+  const register = useMutation({
+    mutationFn: ({
+      name,
+      email,
+      password,
+      campus_id,
+    }: {
+      name: string;
+      email: string;
+      password: string;
+      campus_id: string;
+    }) =>
+      useCaseDependencies.register.execute(name, email, password, campus_id),
+    onSuccess: () => setAuthStatus(true),
+  });
+
+  const loginWithDevelopment = useMutation({
+    mutationFn: ({ email }: { email: string }) =>
+      useCaseDependencies.loginWithDevelopment.execute(email),
+    onSuccess: () => setAuthStatus(true),
+  });
+
+  const loginWithSuap = useMutation({
+    mutationFn: ({ accessCode }: { accessCode: string }) =>
+      useCaseDependencies.loginWithSuap.execute(accessCode),
+    onSuccess: () => setAuthStatus(true),
+  });
+
+  const loginWithSystem = useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      useCaseDependencies.loginWithSystem.execute(email, password),
+    onSuccess: () => setAuthStatus(true),
+  });
+
+  const refreshToken = useMutation({
+    mutationFn: () => useCaseDependencies.refreshToken.execute(),
+    onSuccess: () => setAuthStatus(true),
+    onError: () => setAuthStatus(false),
+    retry: false,
+  });
+
+  const verifyToken = useQuery({
+    queryKey: ["auth", "verify-token"],
+    queryFn: async () => {
+      try {
+        await useCaseDependencies.verifyToken.execute();
+        return true;
+      } catch {
+        try {
+          await refreshToken.mutateAsync();
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  });
+
+  const logout = useMutation({
+    mutationFn: () => useCaseDependencies.logout.execute(),
+    onSuccess: () => setAuthStatus(false),
+  });
+
+  const isAuthenticated = verifyToken.data ?? false;
+
+  return (
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        register,
+        loginWithDevelopment,
+        loginWithSuap,
+        loginWithSystem,
+        refreshToken,
+        verifyToken,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth deve ser utilizado dentro de AuthProvider.");
+  }
+
+  return context;
+};

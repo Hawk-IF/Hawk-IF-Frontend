@@ -30,7 +30,8 @@ export default defineConfig([
           caughtErrorsIgnorePattern: "^_",
           destructuredArrayIgnorePattern: "^_",
         },
-      ]
+      ],
+      "react-refresh/only-export-components": "off",
     }
   },
   {

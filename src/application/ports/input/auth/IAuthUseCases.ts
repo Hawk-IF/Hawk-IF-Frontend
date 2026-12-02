@@ -1,26 +1,36 @@
-// Value Objects
-import type Email from "@domain/valueObjects/Email";
-
 // Entities
 import User from "@/src/domain/entities/access/UserEntity";
+import Group from "@/src/domain/entities/access/GroupEntity";
+
+export interface IRegisterUseCase {
+  execute(
+    name: string,
+    email: string,
+    password: string,
+    campus_id: string,
+  ): Promise<{ user: User; groups: Group[] }>;
+}
 
 export interface ILoginWithSystemUseCase {
-  execute(email: Email, password: string): Promise<void>;
+  execute(
+    email: string,
+    password: string,
+  ): Promise<{ user: User; groups: Group[] }>;
 }
 
 export interface ILoginWithSuapUseCase {
-  execute(accessCode: string): Promise<void>;
+  execute(accessCode: string): Promise<{ user: User; groups: Group[] }>;
 }
 
 export interface ILoginWithDevelopmentUseCase {
-  execute(email: Email): Promise<void>;
-}
-
-export interface IGetAuthenticatedUserUseCase {
-  execute(): Promise<User>;
+  execute(email: string): Promise<{ user: User; groups: Group[] }>;
 }
 
 export interface IRefreshTokenUseCase {
+  execute(): Promise<void>;
+}
+
+export interface IVerifyTokenUseCase {
   execute(): Promise<void>;
 }
 

@@ -72,6 +72,15 @@ describe("Institution", () => {
             expect(institution.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Institution.create(...makeInstitutionCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Institution.create(
@@ -93,6 +102,15 @@ describe("Institution", () => {
             );
 
             expect(institution.acronym).toBe(acronym);
+        });
+
+        test("deve lançar ValidatorException quando acronym for undefined", () => {
+            expect(() => {
+                Institution.create(...makeInstitutionCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    acronym: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando acronym for null", () => {

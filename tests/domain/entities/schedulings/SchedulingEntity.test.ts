@@ -101,6 +101,15 @@ describe("Scheduling", () => {
             expect(scheduling.user_id).toBe(user_id);
         });
 
+        test("deve lançar ValidatorException quando user_id for undefined", () => {
+            expect(() => {
+                Scheduling.create(...makeSchedulingCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    user_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando user_id for null", () => {
             expect(() => {
                 Scheduling.create(
@@ -122,6 +131,15 @@ describe("Scheduling", () => {
             );
 
             expect(scheduling.room_id).toBe(room_id);
+        });
+
+        test("deve lançar ValidatorException quando room_id for undefined", () => {
+            expect(() => {
+                Scheduling.create(...makeSchedulingCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    room_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando room_id for null", () => {
@@ -147,6 +165,15 @@ describe("Scheduling", () => {
             expect(schedulingCreate.finished_at).toBe(finished_at);
         });
 
+        test("deve lançar ValidatorException quando start_at for undefined", () => {
+            expect(() => {
+                Scheduling.create(...makeSchedulingCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    start_at: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando start_at for null", () => {
             expect(() => {
                 schedulingCreate.schedule(
@@ -154,6 +181,15 @@ describe("Scheduling", () => {
                     null as unknown as any,
                     new Date("2026-11-19T12:00:00.000Z")
                 );
+            }).toThrow(ValidatorException);
+        });
+
+        test("deve lançar ValidatorException quando finished_at for undefined", () => {
+            expect(() => {
+                Scheduling.create(...makeSchedulingCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    finished_at: undefined as unknown as any
+                }));
             }).toThrow(ValidatorException);
         });
 

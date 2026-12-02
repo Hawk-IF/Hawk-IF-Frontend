@@ -5,11 +5,11 @@ import { type IRefreshTokenRepository } from "@/src/application/ports/output/aut
 
 class RefreshTokenUseCase implements IRefreshTokenUseCase {
   constructor(
-    private readonly refreshTokenRepository: IRefreshTokenRepository,
+    private readonly RefreshTokenRepository: IRefreshTokenRepository,
   ) {}
 
   async execute(): Promise<void> {
-    await this.refreshTokenRepository.refresh();
+    await this.RefreshTokenRepository.refresh();
   }
 }
 

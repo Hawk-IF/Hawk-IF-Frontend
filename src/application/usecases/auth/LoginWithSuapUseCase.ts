@@ -9,12 +9,16 @@ import requiredStringValidator from "@/src/domain/validators/RequiredStringValid
 // Exceptions
 import ValidatorException from "@/src/domain/exceptions/ValidatorException";
 
+// Entities
+import type User from "@/src/domain/entities/access/UserEntity";
+import type Group from "@/src/domain/entities/access/GroupEntity";
+
 class LoginWithSuapUseCase implements ILoginWithSuapUseCase {
   constructor(
-    private readonly loginWithSuapRepository: ILoginWithSuapRepository,
+    private readonly LoginWithSuapRepository: ILoginWithSuapRepository,
   ) {}
 
-  async execute(accessCode: string): Promise<void> {
+  async execute(accessCode: string): Promise<{ user: User; groups: Group[] }> {
     const validateAccessCodeString = requiredStringValidator.validate(
       "Código de acesso",
       accessCode,
@@ -24,7 +28,7 @@ class LoginWithSuapUseCase implements ILoginWithSuapUseCase {
       throw new ValidatorException([validateAccessCodeString]);
     }
 
-    await this.loginWithSuapRepository.login(accessCode);
+    return await this.LoginWithSuapRepository.login(accessCode);
   }
 }
 

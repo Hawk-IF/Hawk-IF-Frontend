@@ -75,6 +75,15 @@ describe("Floor", () => {
 
             expect(floor.number).toBe(number);
         });
+
+        test("deve lançar ValidatorException quando number for undefined", () => {
+            expect(() => {
+                Floor.create(...makeFloorCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    number: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
     });
 
     describe("section_id", () => {
@@ -86,6 +95,15 @@ describe("Floor", () => {
             );
 
             expect(floor.section_id).toBe(section_id);
+        });
+
+        test("deve lançar ValidatorException quando section_id for undefined", () => {
+            expect(() => {
+                Floor.create(...makeFloorCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    section_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando section_id for null", () => {

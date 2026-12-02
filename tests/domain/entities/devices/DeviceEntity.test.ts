@@ -85,6 +85,15 @@ describe("Device", () => {
             expect(device.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Device.create(
@@ -106,6 +115,15 @@ describe("Device", () => {
             );
 
             expect(device.ip).toBe(ip);
+        });
+
+        test("deve lançar ValidatorException quando ip for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    ip: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando ip for null", () => {
@@ -131,6 +149,15 @@ describe("Device", () => {
             expect(device.mask).toBe(mask);
         });
 
+        test("deve lançar ValidatorException quando mask for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    mask: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando mask for null", () => {
             expect(() => {
                 Device.create(
@@ -154,6 +181,15 @@ describe("Device", () => {
             expect(device.room_id).toBe(room_id);
         });
 
+        test("deve lançar ValidatorException quando room_id for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    room_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve aceitar room_id como null", () => {
             const device = Device.create(
                 ...makeDeviceCreateArgs({ room_id: null })
@@ -172,6 +208,15 @@ describe("Device", () => {
             );
 
             expect(device.type).toBe(type);
+        });
+
+        test("deve lançar ValidatorException quando type for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    type: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando type for null", () => {

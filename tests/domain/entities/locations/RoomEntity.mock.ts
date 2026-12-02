@@ -6,6 +6,7 @@ import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type RoomDataProps = BaseDataProps & {
     name: string;
+    description: string | null,
     floor_id: UUID;
     number: number;
     status: RoomsStatus;
@@ -21,6 +22,7 @@ export function makeRoomData(
     return {
         id: baseData.id,
         name: "Laboratório de Informática",
+        description: "Uma sala de informática para mock",
         floor_id: new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479"),
         number: 101,
         status: RoomsStatus.FREE,

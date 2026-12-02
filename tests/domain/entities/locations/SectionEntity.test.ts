@@ -76,6 +76,15 @@ describe("Section", () => {
             expect(section.name).toBe(name);
         });
 
+        test("deve lançar ValidatorException quando name for undefined", () => {
+            expect(() => {
+                Section.create(...makeSectionCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    name: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
         test("deve lançar ValidatorException quando name for null", () => {
             expect(() => {
                 Section.create(
@@ -97,6 +106,15 @@ describe("Section", () => {
             );
 
             expect(section.campus_id).toBe(campus_id);
+        });
+
+        test("deve lançar ValidatorException quando campus_id for undefined", () => {
+            expect(() => {
+                Section.create(...makeSectionCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    campus_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
         });
 
         test("deve lançar ValidatorException quando campus_id for null", () => {

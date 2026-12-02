@@ -26,7 +26,7 @@ class FakeValueObject2 extends BaseValueObject<string> {
 
 type TValueObjectClass = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    valueObject: new (value: any) => BaseValueObject<unknown>;
+    valueObject: new (value: any) => BaseValueObject<unknown, any>;
     validValue: unknown;
     invalidValue: string;
     textException: string;
@@ -54,15 +54,15 @@ const valueObjectsClass: TValueObjectClass[] = [
 ]
 
 describe("BaseValueObject", () => {
-    describe("ValueObjects",  () => {
+    describe("ValueObjects", () => {
         test.each(valueObjectsClass)("cria instância se passar por validação e permite acessar seu valor", (
             { valueObject, validValue }
         ) => {
             const valueObjectInstance = new valueObject(validValue)
-    
+
             expect(valueObjectInstance.value).toBe(validValue)
         })
-    
+
         test.each(valueObjectsClass)("gera uma exceção 'ValueObjectException' caso não passe pela validação", (
             { valueObject, invalidValue, textException }
         ) => {
@@ -76,20 +76,20 @@ describe("BaseValueObject", () => {
         const emailTest1 = new FakeValueObject("test@gmail.com")
         const emailTest2 = new FakeValueObject("test@gmail.com")
 
-        expect(emailTest1).toEqual(emailTest2)
+        expect(emailTest1.equals(emailTest2)).toBe(true)
     })
 
     test("retorna 'false' caso duas instâncias de uma mesma classe e com valores diferentes sejam igualhadas", () => {
         const emailTest1 = new FakeValueObject("test@gmail.com")
         const emailTest2 = new FakeValueObject("test2@gmail.com")
 
-        expect(emailTest1).not.toEqual(emailTest2)
+        expect(emailTest1.equals(emailTest2)).toBe(false)
     })
 
     test("retorna 'false' caso duas instâncias de classes diferentes (marcas distintas) e valores iguais sejam igualhadas", () => {
         const emailTest1 = new FakeValueObject("test@gmail.com")
         const emailTest2 = new FakeValueObject2("test@gmail.com")
 
-        expect(emailTest1).not.toEqual(emailTest2)
+        expect(emailTest1.equals(emailTest2)).toBe(false)
     })
 })

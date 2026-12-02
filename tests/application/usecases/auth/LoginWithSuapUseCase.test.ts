@@ -2,16 +2,28 @@ import { describe, test, expect, vi } from "vitest";
 import LoginWithSuapUseCase from "@/src/application/usecases/auth/LoginWithSuapUseCase";
 import { type ILoginWithSuapRepository } from "@/src/application/ports/output/auth/IAuthRepositories";
 import ValidatorException from "@/src/domain/exceptions/ValidatorException";
+import User from "@/src/domain/entities/access/UserEntity";
+import type Group from "@/src/domain/entities/access/GroupEntity";
 
 describe("LoginWithSuapUseCase", () => {
-    test("deve realizar login via SUAP com sucesso quando o código de acesso é válido", async () => {
+    test("deve realizar login via SUAP com sucesso quando o código de acesso é válido e retornar o usuário com seus grupos", async () => {
+        const fakeUserGroup = {
+            user: {
+                name: "Usuário Teste"
+            },
+            groups: [
+                { name: "VISITANTE" }
+            ]
+        } as unknown as { user: User, groups: Group[] };
+
         const repositoryMock: ILoginWithSuapRepository = {
-            login: vi.fn().mockResolvedValue(undefined),
+            login: vi.fn().mockResolvedValue(fakeUserGroup),
         };
 
         const loginWithSuapUseCase = new LoginWithSuapUseCase(repositoryMock);
-        await expect(loginWithSuapUseCase.execute("codigo-suap-123")).resolves.toBeUndefined();
+        const result = await loginWithSuapUseCase.execute("codigo-suap-123");
 
+        expect(result).toBe(fakeUserGroup);
         expect(repositoryMock.login).toHaveBeenCalledTimes(1);
         expect(repositoryMock.login).toHaveBeenCalledWith("codigo-suap-123");
     });

@@ -110,40 +110,46 @@ export default function FormSelect<T extends FieldValues>({
               >
                 <div className="flex flex-col gap-1.5 p-2">
                   {hasOptions ? (
-                    options.map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={option.value}
-                        className="
-                          flex items-center
-
-                          min-h-10
-                          rounded-md
-                          border border-transparent
-
-                          px-3 py-2
-
-                          text-sm md:text-base
-                          font-normal
-                          text-slate-700
-
-                          outline-none
-                          cursor-pointer
-                          select-none
-
-                          transition-all duration-150
-
-                          data-highlighted:bg-emerald-100/60
-                          data-highlighted:text-emerald-950
-
-                          data-[state=checked]:border-emerald-300
-                          data-[state=checked]:bg-emerald-100/60
-                          data-[state=checked]:font-semibold
-                          data-[state=checked]:text-emerald-950
+                    options.map((option, index) => (
+                      <>
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="
+                            flex items-center
+                            
+                            min-h-10
+                            rounded-md
+                            border border-transparent
+                            
+                            px-3 py-2
+                            
+                            text-sm
+                            font-normal
+                            text-slate-700
+                            
+                            outline-none
+                            cursor-pointer
+                            select-none
+                            
+                            transition-all duration-150
+                            
+                            data-highlighted:bg-emerald-100/60
+                            data-highlighted:text-emerald-950
+                            
+                            data-[state=checked]:border-emerald-300
+                            data-[state=checked]:bg-emerald-100/60
+                            data-[state=checked]:font-semibold
+                            data-[state=checked]:text-emerald-950
                         "
-                      >
-                        {option.label}
-                      </SelectItem>
+                        >
+                          {option.label}
+                        </SelectItem>
+
+                        {index < options.length - 1 && (
+                          <hr className="m-auto w-[99%] border-gray-200" />
+                        )}
+                      </>
                     ))
                   ) : (
                     <div className="py-6 text-center text-sm text-slate-500 select-none">

@@ -30,7 +30,7 @@ class CampusRepository extends BaseRepository implements ICampusRepository {
       const { data } = await this.api.get<PaginatedResult<CampusResponse>>(
         "/organization/campuses",
         {
-          params: { offset, limit, institution_id },
+          params: { offset, limit, institution_id: institution_id?.value },
         },
       );
 

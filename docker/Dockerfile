@@ -8,7 +8,7 @@ RUN --mount=type=bind,source=package.json,target=package.json \
     --mount=type=cache,target=/root/.npm \
     npm ci --ignore-scripts
 
-COPY --parents package.json src public index.html vite.config.mts tsconfig.json components.json ./
+COPY --parents package.json src index.html vite.config.mts tsconfig.json components.json ./
 
 
 FROM node:26.14-slim AS runtime

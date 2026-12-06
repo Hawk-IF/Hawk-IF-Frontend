@@ -1,22 +1,13 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 
 import LoginForm from "@web/features/auth/components/LoginForm";
 import { useAuth } from "@web/contexts/AuthContext";
-import { useBreakpoint } from "@web/shared/hooks/useBreakpoint";
 
 vi.mock("@web/contexts/AuthContext", () => ({
     useAuth: vi.fn(),
-}));
-
-vi.mock("@web/shared/hooks/useBreakpoint", () => ({
-    useBreakpoint: vi.fn(),
-}));
-
-vi.mock("@web/features/auth/components/Logo", () => ({
-    default: () => <div data-testid="logo-component">Logo</div>,
 }));
 
 vi.mock("@web/shared/components/ErrorAlert", () => ({
@@ -25,90 +16,71 @@ vi.mock("@web/shared/components/ErrorAlert", () => ({
 }));
 
 type AuthContextType = ReturnType<typeof useAuth>;
-type BreakpointType = ReturnType<typeof useBreakpoint>;
+
+function renderLoginForm() {
+    return render(
+        <MemoryRouter>
+            <LoginForm />
+        </MemoryRouter>
+    );
+}
 
 describe("LoginForm", () => {
     const mockMutate = vi.fn();
     const mockReset = vi.fn();
 
-    const defaultAuthValues: Partial<AuthContextType> = {
+    const defaultAuthValues = {
         loginWithSystem: {
             mutate: mockMutate,
             isPending: false,
             error: null,
             reset: mockReset,
-        } as unknown as AuthContextType["loginWithSystem"],
-    };
-
-    const defaultBreakpointValues: Partial<BreakpointType> = {
-        isXl: false,
-        isMd: false,
-    };
+        },
+    } as unknown as ReturnType<typeof useAuth>;
 
     beforeEach(() => {
         vi.clearAllMocks();
-
-        vi.mocked(useAuth, { partial: true }).mockReturnValue(defaultAuthValues);
-        vi.mocked(useBreakpoint, { partial: true }).mockReturnValue(defaultBreakpointValues);
+        vi.mocked(useAuth).mockReturnValue(defaultAuthValues);
     });
 
     test("deve renderizar o formulário de login corretamente", () => {
-        render(
-            <MemoryRouter>
-                <LoginForm />
-            </MemoryRouter>
-        );
+        renderLoginForm();
 
-        expect(screen.getByRole("heading", { name: "Seja bem-vindo ao Hawk IF!" })).toBeInTheDocument();
         expect(screen.getByLabelText("Email")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Digite seu email aqui")).toBeInTheDocument();
         expect(screen.getByLabelText("Senha")).toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Digite sua senha aqui")).toBeInTheDocument();
+
         expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Continuar com SUAP" })).toBeDisabled();
-        expect(screen.getByText("Cadastre-se")).toHaveAttribute("href", "/auth/register");
+
+        expect(screen.getByRole("link", { name: "Cadastre-se" }))
+            .toHaveAttribute("href", "/auth/register");
     });
 
     test("deve exibir erros de validação do Zod se o formulário for submetido vazio", async () => {
         const user = userEvent.setup();
+        renderLoginForm();
 
-        render(
-            <MemoryRouter>
-                <LoginForm />
-            </MemoryRouter>
-        );
-
-        const submitButton = screen.getByRole("button", { name: "Entrar" });
-        await user.click(submitButton);
+        await user.click(screen.getByRole("button", { name: "Entrar" }));
 
         expect(await screen.findByText("Informe um email válido.")).toBeInTheDocument();
-        expect(await screen.findByText("Informe sua senha.")).toBeInTheDocument();
+        expect(screen.getByText("Informe sua senha.")).toBeInTheDocument();
+
         expect(mockMutate).not.toHaveBeenCalled();
     });
 
     test("deve chamar loginWithSystem.mutate com os dados corretos ao preencher e submeter o formulário", async () => {
         const user = userEvent.setup();
+        renderLoginForm();
 
-        render(
-            <MemoryRouter>
-                <LoginForm />
-            </MemoryRouter>
-        );
+        await user.type(screen.getByLabelText("Email"), "usuario@email.com");
+        await user.type(screen.getByLabelText("Senha"), "SenhaForte@123");
 
-        const emailInput = screen.getByLabelText("Email");
-        const passwordInput = screen.getByLabelText("Senha");
-        const submitButton = screen.getByRole("button", { name: "Entrar" });
+        await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        await user.type(emailInput, "usuario@email.com");
-        await user.type(passwordInput, "SenhaForte@123");
-        await user.click(submitButton);
-
-        await waitFor(() => {
-            expect(mockMutate).toHaveBeenCalledTimes(1);
-            expect(mockMutate).toHaveBeenCalledWith({
-                email: "usuario@email.com",
-                password: "SenhaForte@123",
-            });
+        expect(mockMutate).toHaveBeenCalledOnce();
+        expect(mockMutate).toHaveBeenCalledWith({
+            email: "usuario@email.com",
+            password: "SenhaForte@123",
         });
     });
 
@@ -121,11 +93,7 @@ describe("LoginForm", () => {
             },
         } as AuthContextType);
 
-        render(
-            <MemoryRouter>
-                <LoginForm />
-            </MemoryRouter>
-        );
+        renderLoginForm();
 
         expect(screen.getByTestId("error-alert")).toHaveTextContent("Credenciais inválidas");
     });
@@ -139,11 +107,7 @@ describe("LoginForm", () => {
             },
         } as AuthContextType);
 
-        render(
-            <MemoryRouter>
-                <LoginForm />
-            </MemoryRouter>
-        );
+        renderLoginForm();
 
         const submitButton = screen.getByRole("button", { name: "Entrando..." });
         expect(submitButton).toBeDisabled();

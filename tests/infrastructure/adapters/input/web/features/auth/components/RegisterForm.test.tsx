@@ -5,16 +5,11 @@ import { describe, test, expect, vi, beforeEach } from "vitest";
 
 import RegisterForm from "@web/features/auth/components/RegisterForm";
 import { useAuth } from "@web/contexts/AuthContext";
-import { useBreakpoint } from "@web/shared/hooks/useBreakpoint";
 import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfinite";
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
 vi.mock("@web/contexts/AuthContext", () => ({
     useAuth: vi.fn(),
-}));
-
-vi.mock("@web/shared/hooks/useBreakpoint", () => ({
-    useBreakpoint: vi.fn(),
 }));
 
 vi.mock("@web/shared/hooks/useInstitutionsInfinite", () => ({
@@ -23,10 +18,6 @@ vi.mock("@web/shared/hooks/useInstitutionsInfinite", () => ({
 
 vi.mock("@web/shared/hooks/useCampusInfinite", () => ({
     useCampusInfinite: vi.fn(),
-}));
-
-vi.mock("@web/features/auth/components/Logo", () => ({
-    default: () => <div data-testid="logo-component">Logo</div>,
 }));
 
 vi.mock("@web/shared/components/ErrorAlert", () => ({
@@ -86,11 +77,6 @@ describe("RegisterForm", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-
-        vi.mocked(useBreakpoint).mockReturnValue({
-            isXl: false,
-            isMd: true,
-        } as ReturnType<typeof useBreakpoint>);
 
         vi.mocked(useAuth).mockReturnValue({
             register: {

@@ -9,7 +9,7 @@ type SubmitButtonProps = {
   pendingLabel?: string;
 };
 
-export default function ({
+export default function SubmitButton({
   isPending,
   children,
   pendingLabel = "Aguarde...",

@@ -7,7 +7,7 @@ export default function BrandOrbitBackground() {
                 -z-1
                 absolute
                 inset-0 left-1/2 -translate-x-1/2
-                h-full w-[150%]
+                h-full w-full
                 bg-[radial-gradient(circle_at_42%_48%,#205c4d_0%,#124c3e_55%,#003a30_100%)] 
                 motion-safe:animate-[gradient-pulse_6s_ease-in-out_infinite]
                 motion-safe:fade-in motion-safe:zoom-in-95

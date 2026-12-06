@@ -13,10 +13,7 @@ import { FieldGroup } from "@web/shared/components/ui/field";
 import ErrorAlert from "@web/shared/components/ErrorAlert";
 import FormField from "@web/shared/components/FormField";
 import SubmitButton from "./SubmitButton";
-import Logo from "./Logo";
-
-// Hooks
-import { useBreakpoint } from "@web/shared/hooks/useBreakpoint";
+import BaseForm from "./BaseForm";
 
 // Auth
 import { useAuth } from "@web/contexts/AuthContext";
@@ -28,7 +25,6 @@ import {
 } from "../schemas/LoginSchema";
 
 export default function LoginForm() {
-  const { isXl, isMd } = useBreakpoint();
   const location = useLocation();
 
   const { loginWithSystem } = useAuth();
@@ -53,34 +49,7 @@ export default function LoginForm() {
   }, [location.pathname, form, resetLoginWithSystem]);
 
   return (
-    <section
-      className="
-            relative
-            flex flex-col items-center
-            w-full md:max-w-2xl 
-            space-y-12
-            p-15
-            bg-white xl:bg-transparent
-            xl:rounded-none md:rounded-3xl
-            xl:shadow-none md:shadow-md
-        "
-    >
-      {!isXl && (
-        <Logo
-          className={`${isMd && "absolute -top-[calc(clamp(6rem,8vw,8rem)/2)]"} size-[clamp(6rem,8vw,8rem)]! rounded-2xl overflow-hidden`}
-        />
-      )}
-
-      <div className="w-full text-center xl:text-left">
-        <h1 className="sm:text-5xl text-3xl font-extrabold leading-[1.1] tracking-tight text-neutral-950">
-          Seja bem-vindo ao <span className="text-emerald-800">Hawk IF!</span>
-        </h1>
-
-        <p className="mt-4 text-base leading-relaxed text-neutral-500">
-          Insira seus dados de acesso para entrar na sua conta.
-        </p>
-      </div>
-
+    <BaseForm paragraph="Insira seus dados de acesso para entrar na sua conta.">
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="w-full flex flex-col gap-5"
@@ -154,6 +123,6 @@ export default function LoginForm() {
           Cadastre-se
         </Link>
       </div>
-    </section>
+    </BaseForm>
   );
 }

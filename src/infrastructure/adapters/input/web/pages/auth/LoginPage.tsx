@@ -64,13 +64,20 @@ const LoginPage = () => {
           <ArrowLeftRight className="size-3.5 group-hover:text-emerald-600 text-emerald-800 transition-all" />
         </Button>
       )}
-      <section
+      <div
         className="
-                flex flex-1
-                xl:h-full h-fit md:w-fit
-                items-center justify-center
-                md:p-15
-            "
+          flex flex-1 justify-center
+          min-h-0
+          xl:h-full xl:max-h-full
+          md:h-full md:max-h-9/10
+          xl:max-w-full md:max-w-fit
+          2xl:px-35 xl:px-20 md:px-0 px-15
+          md:py-0 py-10
+          xl:my-auto
+          rounded-3xl
+          scrollbar-none
+          overflow-y-auto
+      "
       >
         {Settings.isDEV ? (
           loginWithDevelopment ? (
@@ -81,7 +88,7 @@ const LoginPage = () => {
         ) : (
           <LoginForm />
         )}
-      </section>
+      </div>
     </>
   );
 };

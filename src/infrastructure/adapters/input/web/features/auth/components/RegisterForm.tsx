@@ -13,10 +13,9 @@ import ErrorAlert from "@web/shared/components/ErrorAlert";
 import FormField from "@web/shared/components/FormField";
 import FormPaginatedSelect from "../../../shared/components/FormPaginatedSelect";
 import SubmitButton from "./SubmitButton";
-import Logo from "./Logo";
+import BaseForm from "./BaseForm";
 
 // Hooks
-import { useBreakpoint } from "@web/shared/hooks/useBreakpoint";
 import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfinite";
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
@@ -30,7 +29,6 @@ import {
 } from "../schemas/RegisterSchema";
 
 export default function RegisterForm() {
-  const { isXl, isMd } = useBreakpoint();
   const location = useLocation();
 
   const { register } = useAuth();
@@ -110,34 +108,7 @@ export default function RegisterForm() {
   }, [location.pathname, form, resetRegister]);
 
   return (
-    <section
-      className="
-            relative
-            flex flex-col items-center
-            w-full md:max-w-2xl 
-            space-y-12
-            p-15
-            bg-white xl:bg-transparent
-            xl:rounded-none md:rounded-3xl
-            xl:shadow-none md:shadow-md
-        "
-    >
-      {!isXl && (
-        <Logo
-          className={`${isMd && "absolute -top-[calc(clamp(6rem,8vw,8rem)/2)]"} size-[clamp(6rem,8vw,8rem)]! rounded-2xl overflow-hidden`}
-        />
-      )}
-
-      <div className="w-full text-center xl:text-left">
-        <h1 className="sm:text-5xl text-3xl font-extrabold leading-[1.1] tracking-tight text-neutral-950">
-          Seja bem-vindo ao <span className="text-emerald-800">Hawk IF!</span>
-        </h1>
-
-        <p className="mt-4 text-base leading-relaxed text-neutral-500">
-          Preencha as informações solicitadas para criar seu acesso.
-        </p>
-      </div>
-
+    <BaseForm paragraph="Preencha as informações solicitadas para criar seu acesso.">
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="w-full flex flex-col gap-5"
@@ -246,6 +217,6 @@ export default function RegisterForm() {
           Entrar
         </Link>
       </div>
-    </section>
+    </BaseForm>
   );
 }

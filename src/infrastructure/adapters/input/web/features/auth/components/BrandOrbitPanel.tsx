@@ -1,4 +1,4 @@
-import Logo from "./Logo";
+import Logo from "../../../shared/components/Logo";
 import BrandOrbitRing from "./BrandOrbitRing";
 
 type BrandOrbitPanelProps = {

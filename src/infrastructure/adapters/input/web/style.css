@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@theme {
+  --color-sidebar: #002d26;
+  --color-sidebar-foreground: white;
+  --color-sidebar-primary: white;
+  --color-sidebar-primary-foreground: #002d26;
+  --color-sidebar-accent: #ffffff26;
+  --color-sidebar-accent-foreground: white;
+  --color-sidebar-border: #ffffff20;
+  --color-sidebar-ring: white;
+}
+
 @layer base {
   * {
     scrollbar-width: thin;

@@ -16,6 +16,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+// Contexts
+import { useUser } from "./UserContext";
+
 type AuthContextValueType = {
   isAuthenticated: boolean;
 
@@ -51,10 +54,17 @@ type AuthProviderProps = {
 };
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const { setUser, setGroups, refetchUser, clearAll } = useUser();
   const queryClient = useQueryClient();
 
   const setAuthStatus = (status: boolean) => {
     queryClient.setQueryData(["auth", "verify-token"], status);
+  };
+
+  const handleAuthSuccess = (data: { user: User; groups: Group[] }) => {
+    setAuthStatus(true);
+    setUser(data.user);
+    setGroups(data.groups);
   };
 
   const register = useMutation({
@@ -70,31 +80,37 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       campus_id: string;
     }) =>
       useCaseDependencies.register.execute(name, email, password, campus_id),
-    onSuccess: () => setAuthStatus(true),
+    onSuccess: handleAuthSuccess,
   });
 
   const loginWithDevelopment = useMutation({
     mutationFn: ({ email }: { email: string }) =>
       useCaseDependencies.loginWithDevelopment.execute(email),
-    onSuccess: () => setAuthStatus(true),
+    onSuccess: handleAuthSuccess,
   });
 
   const loginWithSuap = useMutation({
     mutationFn: ({ accessCode }: { accessCode: string }) =>
       useCaseDependencies.loginWithSuap.execute(accessCode),
-    onSuccess: () => setAuthStatus(true),
+    onSuccess: handleAuthSuccess,
   });
 
   const loginWithSystem = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       useCaseDependencies.loginWithSystem.execute(email, password),
-    onSuccess: () => setAuthStatus(true),
+    onSuccess: handleAuthSuccess,
   });
 
   const refreshToken = useMutation({
     mutationFn: () => useCaseDependencies.refreshToken.execute(),
-    onSuccess: () => setAuthStatus(true),
-    onError: () => setAuthStatus(false),
+    onSuccess: async () => {
+      setAuthStatus(true);
+      await refetchUser();
+    },
+    onError: () => {
+      setAuthStatus(false);
+      clearAll();
+    },
     retry: false,
   });
 
@@ -103,6 +119,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     queryFn: async () => {
       try {
         await useCaseDependencies.verifyToken.execute();
+        await refetchUser();
         return true;
       } catch {
         try {
@@ -120,7 +137,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const logout = useMutation({
     mutationFn: () => useCaseDependencies.logout.execute(),
-    onSuccess: () => setAuthStatus(false),
+    onSettled: () => {
+      setAuthStatus(false);
+      clearAll();
+    },
   });
 
   const isAuthenticated = verifyToken.data ?? false;

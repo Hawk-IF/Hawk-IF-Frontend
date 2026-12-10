@@ -4,11 +4,11 @@ import { MemoryRouter } from "react-router";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 
 import RegisterForm from "@web/features/auth/components/RegisterForm";
-import { useAuth } from "@web/contexts/AuthContext";
+import { useAuth } from "@web/shared/contexts/AuthContext";
 import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfinite";
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
-vi.mock("@web/contexts/AuthContext", () => ({
+vi.mock("@web/shared/contexts//AuthContext", () => ({
     useAuth: vi.fn(),
 }));
 
@@ -152,7 +152,7 @@ describe("RegisterForm", () => {
         expect(campusTrigger).not.toHaveTextContent("Campus Pau dos Ferros");
     });
 
-    test("deve submeter os dados corretos quando todos os campos forem preenchidos corretamente", async () => {
+    test("deve submeter os dados corretos quando todos os campos forem preenc@web/contexts/hidos corretamente", async () => {
         const user = userEvent.setup();
         renderRegisterForm();
 

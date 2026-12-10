@@ -16,7 +16,7 @@
     "components": "@web/shared/components",
     "utils": "@web/shared/utils",
     "ui": "@web/shared/components/ui",
-    "lib": "@web/lib",
+    "lib": "@web/shared/lib",
     "hooks": "@web/shared/hooks"
   },
   "menuColor": "default",

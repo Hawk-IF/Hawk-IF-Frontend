@@ -3,6 +3,7 @@ import { BaseRepository } from "../BaseRepository";
 import User from "@/src/domain/entities/access/UserEntity";
 import { type UserSimpleDetailsAuthDTO } from "../DTOs/AuthDetails";
 import Group from "@/src/domain/entities/access/GroupEntity";
+import { GroupsTypesEnumMapper } from "@api/mappers/GroupsTypesEnumMapper";
 
 class LoginWithSuapRepository
   extends BaseRepository
@@ -19,9 +20,9 @@ class LoginWithSuapRepository
 
       return {
         user: User.reconstruct(undefined, data.name, data.photo_url),
-        groups: data.groups.map((element) => {
-          return Group.reconstruct(undefined, element.name);
-        }),
+        groups: GroupsTypesEnumMapper.mapList(
+          data.groups.map((element) => element.name),
+        ).map((groupType) => Group.reconstruct(undefined, groupType)),
       };
     });
   }

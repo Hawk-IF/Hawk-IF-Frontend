@@ -6,7 +6,7 @@ import { Mail } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { describe, test, expect } from "vitest";
 
-import FormField from "@web/shared/components/FormField";
+import FormField from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormField";
 
 type TestFormValues = {
     TestField: string;

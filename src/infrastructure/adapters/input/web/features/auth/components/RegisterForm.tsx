@@ -10,8 +10,8 @@ import { FieldGroup } from "@web/shared/components/ui/field";
 
 // Components
 import ErrorAlert from "@web/shared/components/ErrorAlert";
-import FormField from "@web/shared/components/FormField";
-import FormPaginatedSelect from "../../../shared/components/FormPaginatedSelect";
+import FormField from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormField";
+import FormPaginatedSelect from "../../../shared/components/Form/FormPaginatedSelect";
 import SubmitButton from "./SubmitButton";
 import BaseForm from "./BaseForm";
 
@@ -20,7 +20,7 @@ import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfini
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
 // Auth
-import { useAuth } from "@web/contexts/AuthContext";
+import { useAuth } from "@/src/infrastructure/adapters/input/web/shared/contexts/AuthContext";
 
 // Schemas
 import {

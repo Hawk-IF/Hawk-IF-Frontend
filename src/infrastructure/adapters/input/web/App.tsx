@@ -4,20 +4,26 @@ import "./style.css";
 import { BrowserRouter } from "react-router";
 
 // Providers
-import { AuthProvider } from "./contexts/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
+import { UserProvider } from "./shared/contexts/UserContext";
+import { AuthProvider } from "./shared/contexts/AuthContext";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { RoutesProvider } from "./shared/contexts/RoutesContext";
 
 // React Query
-import queryClient from "@web/lib/queryClient";
+import queryClient from "@web/shared/lib/queryClient";
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
+        <UserProvider>
+          <AuthProvider>
+            <RoutesProvider>
+              <AppRoutes />
+            </RoutesProvider>
+          </AuthProvider>
+        </UserProvider>
       </BrowserRouter>
     </QueryClientProvider>
   );

@@ -4,9 +4,9 @@ import { MemoryRouter } from "react-router";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 
 import LoginWithDevelopmentForm from "@web/features/auth/components/LoginWithDevelopmentForm";
-import { useAuth } from "@web/contexts/AuthContext";
+import { useAuth } from "@web/shared/contexts//AuthContext";
 
-vi.mock("@web/contexts/AuthContext", () => ({
+vi.mock("@web/shared/contexts//AuthContext", () => ({
     useAuth: vi.fn(),
 }));
 

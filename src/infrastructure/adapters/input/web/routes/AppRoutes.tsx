@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 
 // Routes
 import AuthRoutes from "./AuthRoutes";
@@ -6,16 +6,29 @@ import DashboardRoutes from "./DashboardRoutes";
 
 // Pages
 import LoadingPage from "../pages/LoadingPage";
+import ForbiddenPage from "../pages/ForbiddenPage";
 
-// Hooks
-import { useAuth } from "@web/contexts/AuthContext";
+// Contexts
+import { useAuth } from "@/src/infrastructure/adapters/input/web/shared/contexts/AuthContext";
+import { useUser } from "../shared/contexts/UserContext";
+import { useRoutes } from "../shared/contexts/RoutesContext";
 
 const AppRoutes = () => {
   const { isAuthenticated, verifyToken } = useAuth();
+  const { isLoading: userIsLoading } = useUser();
+  const { canAccessRoute, routes } = useRoutes();
   const { isLoading: verifyTokenIsLoading } = verifyToken;
 
-  if (verifyTokenIsLoading) {
+  if (verifyTokenIsLoading || userIsLoading) {
     return <LoadingPage />;
+  }
+
+  if (!isAuthenticated && !canAccessRoute()) {
+    return <Navigate to={routes.LOGIN.path} replace />;
+  }
+
+  if (isAuthenticated && !canAccessRoute()) {
+    return <ForbiddenPage />;
   }
 
   return (

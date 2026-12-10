@@ -3,10 +3,10 @@ import { act, render, screen } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import FormPaginatedSelect from "@web/shared/components/FormPaginatedSelect";
-import FormSelect from "@web/shared/components/FormSelect";
+import FormPaginatedSelect from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormPaginatedSelect";
+import FormSelect from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormSelect";
 
-vi.mock("@web/shared/components/FormSelect", () => ({
+vi.mock("@web/shared/components/Form/FormSelect", () => ({
     default: vi.fn(
         ({
             options,

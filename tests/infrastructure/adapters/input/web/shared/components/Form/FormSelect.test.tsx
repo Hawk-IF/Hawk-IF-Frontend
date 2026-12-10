@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Building2 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import FormSelect from "@web/shared/components/FormSelect";
+import FormSelect from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormSelect";
 
 type FormValues = {
     campus_id: string;

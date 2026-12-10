@@ -1,6 +1,10 @@
 // DI
 import repositoryDependencies from "./RepositoryDependencies";
 
+// UseCases - Access
+import GetAuthenticatedUserUseCase from "@/src/application/usecases/access/GetAuthenticatedUserUseCase";
+import GetGroupsOfAuthenticatedUserUseCase from "@/src/application/usecases/access/GetGroupsOfAuthenticatedUserUseCase";
+
 // UseCases - Auth
 import RegisterUseCase from "@application/usecases/auth/RegisterUseCase";
 import LoginWithDevelopmentUseCase from "@application/usecases/auth/LoginWithDevelopmentUseCase";
@@ -16,9 +20,15 @@ import GetAllInstitutionsUseCase from "@application/usecases/locations/GetAllIns
 
 const useCaseDependencies = {
   // Access
-  register: new RegisterUseCase(repositoryDependencies.register),
+  getAuthenticatedUser: new GetAuthenticatedUserUseCase(
+    repositoryDependencies.user,
+  ),
+  getGroupsOfAuthenticatedUser: new GetGroupsOfAuthenticatedUserUseCase(
+    repositoryDependencies.user,
+  ),
 
   // Auth
+  register: new RegisterUseCase(repositoryDependencies.register),
   loginWithDevelopment: new LoginWithDevelopmentUseCase(
     repositoryDependencies.loginWithDevelopment,
   ),

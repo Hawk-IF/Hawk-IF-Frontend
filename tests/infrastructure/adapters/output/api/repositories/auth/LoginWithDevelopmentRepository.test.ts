@@ -16,8 +16,8 @@ describe("LoginWithDevelopmentRepository", () => {
         name: "Usuário Teste",
         photo_url: "https://example.com/photo.png",
         groups: [
-            { name: "Administrador" },
-            { name: "Estudante" },
+            { name: "Teacher" },
+            { name: "Student" },
         ],
     };
 

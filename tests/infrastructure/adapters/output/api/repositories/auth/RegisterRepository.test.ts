@@ -17,8 +17,8 @@ describe("RegisterRepository", () => {
         name: "Usuário Teste",
         photo_url: "https://example.com/photo.png",
         groups: [
-            { name: "Estudante" },
-            { name: "Administrador" },
+            { name: "Teacher" },
+            { name: "Student" },
         ],
     };
 

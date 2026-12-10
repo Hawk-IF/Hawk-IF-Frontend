@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 // Components
-import Logo from "./Logo";
+import Logo from "../../../shared/components/Logo";
 
 // Hooks
 import { useBreakpoint } from "@web/shared/hooks/useBreakpoint";

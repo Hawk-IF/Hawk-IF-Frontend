@@ -3,6 +3,9 @@ import { describe, test, expect, beforeEach } from "vitest";
 // Entities
 import Group from "@/src/domain/entities/access/GroupEntity";
 
+// Enuns
+import { GroupsTypes } from "@/src/domain/entities/enums/GroupsTypes";
+
 // Exceptions
 import ValidatorException from "@/src/domain/exceptions/ValidatorException";
 
@@ -65,7 +68,7 @@ describe("Group", () => {
 
     describe("name", () => {
         test("deve definir name durante a criação da entidade", () => {
-            const name = "Grupo de Teste";
+            const name = GroupsTypes.VISITOR;
 
             const group = Group.create(
                 name,

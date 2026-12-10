@@ -1,6 +1,9 @@
 // Entities
 import BaseEntity from "../BaseEntity";
 
+// Enums
+import type { GroupsTypes } from "../enums/GroupsTypes";
+
 // Exceptions
 import ValidatorException from "../../exceptions/ValidatorException";
 
@@ -12,11 +15,11 @@ import notUndefinedValidator from "../../validators/NotUndefinedValidator";
 import UUID from "../../valueObjects/UUID";
 
 class Group extends BaseEntity {
-  private _name?: string;
+  private _name?: GroupsTypes;
 
   public static create<T extends Group>(
     this: new () => T,
-    name: string,
+    name: GroupsTypes,
     created_by: UUID | null,
     updated_by: UUID | null,
   ): T {
@@ -38,7 +41,7 @@ class Group extends BaseEntity {
   public static reconstruct<T extends Group>(
     this: new () => T,
     id?: UUID,
-    name?: string,
+    name?: GroupsTypes,
     created_at?: Date,
     updated_at?: Date,
     created_by?: UUID | null,
@@ -57,11 +60,11 @@ class Group extends BaseEntity {
     return instance;
   }
 
-  get name(): string | undefined {
+  get name(): GroupsTypes | undefined {
     return this._name;
   }
 
-  private set name(new_name: string) {
+  private set name(new_name: GroupsTypes) {
     const notUndefinedValidate = notUndefinedValidator.validate(
       "name",
       new_name,

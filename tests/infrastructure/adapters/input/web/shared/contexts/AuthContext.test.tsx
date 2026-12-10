@@ -1,14 +1,34 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { describe, test, expect, vi, afterEach, beforeEach } from "vitest";
+import {
+    describe,
+    test,
+    expect,
+    vi,
+    afterEach,
+    beforeEach,
+} from "vitest";
 
-import { AuthProvider, useAuth } from "@web/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@web/shared/contexts/AuthContext";
+import { useUser } from "@web/shared/contexts/UserContext";
 import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
+
 import type User from "@domain/entities/access/UserEntity";
 import type Group from "@domain/entities/access/GroupEntity";
 
 type AuthContextType = ReturnType<typeof useAuth>;
+
+vi.mock("@web/shared/contexts/UserContext", () => ({
+    useUser: vi.fn(),
+}));
+
+const mockedUseUser = vi.mocked(useUser);
+
+const mockSetUser = vi.fn();
+const mockSetGroups = vi.fn();
+const mockRefetchUser = vi.fn();
+const mockClearAll = vi.fn();
 
 const mockAuthResult = {
     user: {} as User,
@@ -36,12 +56,24 @@ function createWrapper() {
 
 describe("AuthContext", () => {
     beforeEach(() => {
-        vi.spyOn(useCaseDependencies.verifyToken, "execute").mockRejectedValue(
-            new Error("Não autenticado")
-        );
-        vi.spyOn(useCaseDependencies.refreshToken, "execute").mockRejectedValue(
-            new Error("Sem refresh")
-        );
+        vi.clearAllMocks();
+
+        mockedUseUser.mockReturnValue({
+            setUser: mockSetUser,
+            setGroups: mockSetGroups,
+            refetchUser: mockRefetchUser,
+            clearAll: mockClearAll,
+        } as unknown as ReturnType<typeof useUser>);
+
+        vi.spyOn(
+            useCaseDependencies.verifyToken,
+            "execute"
+        ).mockRejectedValue(new Error("Não autenticado"));
+
+        vi.spyOn(
+            useCaseDependencies.refreshToken,
+            "execute"
+        ).mockRejectedValue(new Error("Sem refresh"));
     });
 
     afterEach(() => {
@@ -56,49 +88,56 @@ describe("AuthContext", () => {
         );
     });
 
-    test("deve iniciar com isAuthenticated como false", () => {
+    test("deve iniciar com isAuthenticated como false", async () => {
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
+        });
+
+        await waitFor(() => {
+            expect(result.current.verifyToken.isFetched).toBe(true);
         });
 
         expect(result.current.isAuthenticated).toBe(false);
     });
 
-    test("deve autenticar automaticamente se verifyToken tiver sucesso na montagem", async () => {
-        vi.spyOn(useCaseDependencies.verifyToken, "execute").mockResolvedValue();
+    test("deve autenticar automaticamente quando verifyToken tiver sucesso", async () => {
+        vi.spyOn(
+            useCaseDependencies.verifyToken,
+            "execute"
+        ).mockResolvedValue();
 
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
         });
 
         await waitFor(() => {
-            expect(result.current.verifyToken.isSuccess).toBe(true);
+            expect(result.current.isAuthenticated).toBe(true);
         });
 
-        expect(result.current.isAuthenticated).toBe(true);
+        expect(mockRefetchUser).toHaveBeenCalledOnce();
         expect(useCaseDependencies.refreshToken.execute).not.toHaveBeenCalled();
     });
 
-    test("deve tentar refreshToken e autenticar se verifyToken falhar na montagem", async () => {
-        vi.spyOn(useCaseDependencies.verifyToken, "execute").mockRejectedValue(
-            new Error("Token expirado")
-        );
-        vi.spyOn(useCaseDependencies.refreshToken, "execute").mockResolvedValue();
+    test("deve tentar refreshToken quando verifyToken falhar", async () => {
+        vi.spyOn(
+            useCaseDependencies.refreshToken,
+            "execute"
+        ).mockResolvedValue();
 
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
         });
 
         await waitFor(() => {
-            expect(result.current.verifyToken.isSuccess).toBe(true);
+            expect(result.current.isAuthenticated).toBe(true);
         });
 
-        expect(useCaseDependencies.verifyToken.execute).toHaveBeenCalledTimes(1);
-        expect(useCaseDependencies.refreshToken.execute).toHaveBeenCalledTimes(1);
-        expect(result.current.isAuthenticated).toBe(true);
+        expect(useCaseDependencies.verifyToken.execute).toHaveBeenCalledOnce();
+        expect(useCaseDependencies.refreshToken.execute).toHaveBeenCalledOnce();
+        expect(mockRefetchUser).toHaveBeenCalledOnce();
     });
 
-    test("deve manter isAuthenticated como false se verifyToken e refreshToken falharem", async () => {
+    test("deve manter isAuthenticated como false quando verifyToken e refreshToken falharem", async () => {
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
         });
@@ -108,6 +147,7 @@ describe("AuthContext", () => {
         });
 
         expect(result.current.isAuthenticated).toBe(false);
+        expect(mockClearAll).toHaveBeenCalledOnce();
     });
 
     test.each<{
@@ -143,17 +183,21 @@ describe("AuthContext", () => {
         {
             name: "loginWithDevelopment",
             trigger: (auth) =>
-                auth.loginWithDevelopment.mutateAsync({ email: "dev@email.com" }),
+                auth.loginWithDevelopment.mutateAsync({
+                    email: "dev@email.com",
+                }),
             expectedArgs: ["dev@email.com"],
         },
         {
             name: "loginWithSuap",
             trigger: (auth) =>
-                auth.loginWithSuap.mutateAsync({ accessCode: "codigo-suap-123" }),
+                auth.loginWithSuap.mutateAsync({
+                    accessCode: "codigo-suap-123",
+                }),
             expectedArgs: ["codigo-suap-123"],
         },
     ])(
-        "deve autenticar o usuário e repassar os argumentos corretos ao chamar $name",
+        "deve autenticar e atualizar os dados do usuário ao chamar $name",
         async ({ name, trigger, expectedArgs }) => {
             const spy = vi
                 .spyOn(useCaseDependencies[name], "execute")
@@ -164,15 +208,18 @@ describe("AuthContext", () => {
             });
 
             await waitFor(() => {
-                expect(result.current.verifyToken.isLoading).toBe(false);
+                expect(result.current.verifyToken.isFetched).toBe(true);
             });
 
             await act(async () => {
                 await trigger(result.current);
             });
 
-            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy).toHaveBeenCalledOnce();
             expect(spy).toHaveBeenCalledWith(...expectedArgs);
+
+            expect(mockSetUser).toHaveBeenCalledWith(mockAuthResult.user);
+            expect(mockSetGroups).toHaveBeenCalledWith(mockAuthResult.groups);
 
             await waitFor(() => {
                 expect(result.current.isAuthenticated).toBe(true);
@@ -180,17 +227,18 @@ describe("AuthContext", () => {
         }
     );
 
-    test("deve manter isAuthenticated como false se a autenticação falhar", async () => {
-        vi.spyOn(useCaseDependencies.loginWithSystem, "execute").mockRejectedValue(
-            new Error("Credenciais inválidas")
-        );
+    test("deve manter isAuthenticated como false quando a autenticação falhar", async () => {
+        vi.spyOn(
+            useCaseDependencies.loginWithSystem,
+            "execute"
+        ).mockRejectedValue(new Error("Credenciais inválidas"));
 
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
         });
 
         await waitFor(() => {
-            expect(result.current.verifyToken.isLoading).toBe(false);
+            expect(result.current.verifyToken.isFetched).toBe(true);
         });
 
         await act(async () => {
@@ -203,11 +251,64 @@ describe("AuthContext", () => {
         });
 
         expect(result.current.isAuthenticated).toBe(false);
+        expect(mockSetUser).not.toHaveBeenCalled();
+        expect(mockSetGroups).not.toHaveBeenCalled();
     });
 
-    test("deve desautenticar o usuário ao chamar logout", async () => {
-        vi.spyOn(useCaseDependencies.verifyToken, "execute").mockResolvedValue();
-        vi.spyOn(useCaseDependencies.logout, "execute").mockResolvedValue();
+    test("deve atualizar o estado de autenticação e buscar o usuário ao renovar o token", async () => {
+        vi.spyOn(
+            useCaseDependencies.refreshToken,
+            "execute"
+        ).mockResolvedValue();
+
+        const { result } = renderHook(() => useAuth(), {
+            wrapper: createWrapper(),
+        });
+
+        await waitFor(() => {
+            expect(result.current.verifyToken.isFetched).toBe(true);
+        });
+
+        mockRefetchUser.mockClear();
+
+        await act(async () => {
+            await result.current.refreshToken.mutateAsync();
+        });
+
+        expect(mockRefetchUser).toHaveBeenCalledOnce();
+    });
+
+    test("deve limpar os dados do usuário quando a renovação do token falhar", async () => {
+        const { result } = renderHook(() => useAuth(), {
+            wrapper: createWrapper(),
+        });
+
+        await waitFor(() => {
+            expect(result.current.verifyToken.isFetched).toBe(true);
+        });
+
+        mockClearAll.mockClear();
+
+        await act(async () => {
+            await expect(
+                result.current.refreshToken.mutateAsync()
+            ).rejects.toThrow("Sem refresh");
+        });
+
+        expect(mockClearAll).toHaveBeenCalledOnce();
+        expect(result.current.isAuthenticated).toBe(false);
+    });
+
+    test("deve desautenticar e limpar os dados do usuário ao chamar logout", async () => {
+        vi.spyOn(
+            useCaseDependencies.verifyToken,
+            "execute"
+        ).mockResolvedValue();
+
+        vi.spyOn(
+            useCaseDependencies.logout,
+            "execute"
+        ).mockResolvedValue();
 
         const { result } = renderHook(() => useAuth(), {
             wrapper: createWrapper(),
@@ -221,6 +322,8 @@ describe("AuthContext", () => {
             await result.current.logout.mutateAsync();
         });
 
+        expect(useCaseDependencies.logout.execute).toHaveBeenCalledOnce();
+        expect(mockClearAll).toHaveBeenCalledOnce();
         await waitFor(() => {
             expect(result.current.isAuthenticated).toBe(false);
         });

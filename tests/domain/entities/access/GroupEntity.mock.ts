@@ -1,8 +1,9 @@
 import Group from "@/src/domain/entities/access/GroupEntity";
+import { GroupsTypes } from "@/src/domain/entities/enums/GroupsTypes";
 import { type BaseDataProps, makeBaseData } from "../BaseEntity.mock";
 
 type GroupDataProps = BaseDataProps & {
-    name: string;
+    name: GroupsTypes;
 };
 
 export function makeGroupData(
@@ -12,7 +13,7 @@ export function makeGroupData(
 
     return {
         id: baseData.id,
-        name: "Grupo de Teste",
+        name: GroupsTypes.VISITOR,
         created_at: baseData.created_at,
         updated_at: baseData.updated_at,
         created_by: baseData.created_by,

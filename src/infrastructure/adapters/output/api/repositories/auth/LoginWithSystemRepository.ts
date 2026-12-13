@@ -24,7 +24,13 @@ class LoginWithSystemRepository
       );
 
       return {
-        user: User.reconstruct(undefined, data.name, data.photo_url),
+        user: User.reconstruct(
+          undefined,
+          data.name,
+          data.photo_url,
+          undefined,
+          new Email(data.email),
+        ),
         groups: GroupsTypesEnumMapper.mapList(
           data.groups.map((element) => element.name),
         ).map((groupType) => Group.reconstruct(undefined, groupType)),

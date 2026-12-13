@@ -17,6 +17,7 @@ import VerifyTokenUseCase from "@application/usecases/auth/VerifyTokenUseCase";
 // UseCases - Locations
 import GetAllCampusesUseCase from "@application/usecases/locations/GetAllCampusesUseCase";
 import GetAllInstitutionsUseCase from "@application/usecases/locations/GetAllInstitutionsUseCase";
+import { MonitorRoomQuantityStatusUseCase } from "@/src/application/usecases/locations/MonitorRoomQuantityStatusUseCase";
 
 const useCaseDependencies = {
   // Access
@@ -44,6 +45,9 @@ const useCaseDependencies = {
   getAllCampuses: new GetAllCampusesUseCase(repositoryDependencies.campus),
   getAllInstitutions: new GetAllInstitutionsUseCase(
     repositoryDependencies.institution,
+  ),
+  monitorRoomQuantityStatus: new MonitorRoomQuantityStatusUseCase(
+    repositoryDependencies.sseRoom,
   ),
 };
 

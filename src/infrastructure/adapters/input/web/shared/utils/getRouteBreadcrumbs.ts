@@ -32,7 +32,7 @@ export function getRouteBreadcrumbs(
     if (current.breadcrumb) {
       breadcrumbs.push({
         id: current.id,
-        label: current.breadcrumb.label,
+        label: current.label,
         path: current.path,
       });
     }

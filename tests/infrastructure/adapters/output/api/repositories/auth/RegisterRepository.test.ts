@@ -16,6 +16,7 @@ describe("RegisterRepository", () => {
     const mockResponse = {
         name: "Usuário Teste",
         photo_url: "https://example.com/photo.png",
+        email: "teste@example.com",
         groups: [
             { name: "Teacher" },
             { name: "Student" },

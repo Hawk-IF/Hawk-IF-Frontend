@@ -8,6 +8,10 @@ import type {
   PaginationParams,
   PaginatedResult,
 } from "@application/ports/shared/Pagination";
+import type {
+  SseCallbacks,
+  SseDisconnect,
+} from "@application/ports/shared/Sse";
 
 // Value Objects
 import UUID from "@domain/valueObjects/UUID";
@@ -22,4 +26,14 @@ export interface IRoomRepository {
   save(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
   update(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
   delete(id: UUID): Promise<void>;
+}
+
+export interface ISseRoomRepository {
+  quantityByStatus(
+    callbacks: SseCallbacks<{
+      Free: number;
+      Used: number;
+      Inaccessible: number;
+    }>,
+  ): SseDisconnect;
 }

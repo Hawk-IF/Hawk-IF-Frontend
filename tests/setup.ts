@@ -8,6 +8,14 @@ window.HTMLElement.prototype.setPointerCapture = vi.fn();
 window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
+global.ResizeObserver =
+    global.ResizeObserver ??
+    class ResizeObserver {
+        observe() { }
+        unobserve() { }
+        disconnect() { }
+    };
+
 beforeAll(() => {
     server.listen({ onUnhandledRequest: 'error' })
 })

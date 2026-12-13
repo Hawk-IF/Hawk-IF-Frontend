@@ -9,6 +9,7 @@ import { UserProvider } from "./shared/contexts/UserContext";
 import { AuthProvider } from "./shared/contexts/AuthContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RoutesProvider } from "./shared/contexts/RoutesContext";
+import { LocalStorageProvider } from "./shared/contexts/LocalStorageContext";
 
 // React Query
 import queryClient from "@web/shared/lib/queryClient";
@@ -18,11 +19,13 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <UserProvider>
-          <AuthProvider>
-            <RoutesProvider>
-              <AppRoutes />
-            </RoutesProvider>
-          </AuthProvider>
+          <RoutesProvider>
+            <LocalStorageProvider>
+              <AuthProvider>
+                <AppRoutes />
+              </AuthProvider>
+            </LocalStorageProvider>
+          </RoutesProvider>
         </UserProvider>
       </BrowserRouter>
     </QueryClientProvider>

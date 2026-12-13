@@ -40,7 +40,7 @@ export default function UserProfile() {
                     cursor-pointer transition-all hover:scale-101
                 "
         >
-          <Avatar className="h-full w-auto aspect-square">
+          <Avatar className="h-full max-h-10 w-auto aspect-square">
             <AvatarImage
               src={user?.photo_url ?? ""}
               alt="Foto do usuário"
@@ -70,7 +70,7 @@ export default function UserProfile() {
       <DropdownMenuContent
         align="end"
         sideOffset={10}
-        className="ml-5 w-64 rounded-xl border border-neutral-200 bg-gray-50 p-2 shadow-lg"
+        className="ml-5 w-64 rounded-xl ring-slate-200 bg-slate-50 p-2 shadow-lg"
       >
         <DropdownMenuLabel className="px-3 py-2.5">
           <p className="text-sm font-semibold text-neutral-900">

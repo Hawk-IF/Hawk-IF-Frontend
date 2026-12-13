@@ -41,10 +41,10 @@ export default function SideBar() {
       </SidebarHeader>
 
       <SidebarContent className="py-5 px-5">
-        <SidebarMenu className="flex flex-col group-data-[collapsible=icon]:items-center gap-5">
+        <SidebarMenu className="flex |lex-col group-data-[collapsible=icon]:items-center gap-5">
           {sidebarRoutes.map((route) => {
-            const Icon = route.nav!.icon;
-            const label = route.nav!.label;
+            const Icon = route.icon;
+            const label = route.label;
 
             return (
               <Can

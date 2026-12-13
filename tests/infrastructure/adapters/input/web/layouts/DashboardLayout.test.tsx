@@ -34,9 +34,10 @@ vi.mock("@web/shared/components/ui/sidebar", async (importOriginal) => {
 
 const mockedUseSidebar = vi.mocked(useSidebar);
 
-function renderDashboard(isMobile: boolean) {
+function renderDashboard(isMobile: boolean, openMobile: boolean) {
   mockedUseSidebar.mockReturnValue({
     isMobile,
+    openMobile
   } as ReturnType<typeof useSidebar>);
 
   return render(
@@ -55,23 +56,31 @@ function renderDashboard(isMobile: boolean) {
 
 describe("DashboardLayout", () => {
   test("deve renderizar a estrutura do dashboard", () => {
-    renderDashboard(false);
+    renderDashboard(false, false);
 
     expect(screen.getByTestId("sidebar")).toBeInTheDocument();
     expect(screen.getByTestId("breadcrumb")).toBeInTheDocument();
     expect(screen.getByText("Conteúdo do dashboard")).toBeInTheDocument();
   });
 
-  test("deve renderizar o botão do menu em dispositivos móveis", () => {
-    renderDashboard(true);
+  test("deve renderizar o botão do menu em dispositivos móveis quando a sidebar não estver aberta", () => {
+    renderDashboard(true, false);
 
     expect(
       screen.getByTestId("sidebar-menu-button")
     ).toBeInTheDocument();
   });
 
+  test("não deve renderizar o botão do menu em dispositivos móveis quando a sidebar estver aberta", () => {
+    renderDashboard(true, true);
+
+    expect(
+      screen.queryByTestId("sidebar-menu-button")
+    ).not.toBeInTheDocument();
+  });
+
   test("não deve renderizar o botão do menu em dispositivos desktop", () => {
-    renderDashboard(false);
+    renderDashboard(false, false);
 
     expect(
       screen.queryByTestId("sidebar-menu-button")

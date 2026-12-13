@@ -35,7 +35,7 @@ export interface ILoginWithSystemRepository {
 }
 
 export interface ILoginWithSuapRepository {
-  login(accessCode: string): Promise<{ user: User; groups: Group[] }>;
+  login(): Promise<void>;
 }
 
 export interface ILoginWithDevelopmentRepository {

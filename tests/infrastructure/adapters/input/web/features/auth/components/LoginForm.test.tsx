@@ -26,12 +26,19 @@ function renderLoginForm() {
 }
 
 describe("LoginForm", () => {
-    const mockMutate = vi.fn();
+    const mockLoginWithSystem = vi.fn();
+    const mockLoginWithSuap = vi.fn();
     const mockReset = vi.fn();
 
     const defaultAuthValues = {
         loginWithSystem: {
-            mutate: mockMutate,
+            mutate: mockLoginWithSystem,
+            isPending: false,
+            error: null,
+            reset: mockReset,
+        },
+        loginWithSuap: {
+            mutate: mockLoginWithSuap,
             isPending: false,
             error: null,
             reset: mockReset,
@@ -50,7 +57,7 @@ describe("LoginForm", () => {
         expect(screen.getByLabelText("Senha")).toBeInTheDocument();
 
         expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Continuar com SUAP" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Continuar com SUAP" })).toBeInTheDocument();
 
         expect(screen.getByRole("link", { name: "Cadastre-se" }))
             .toHaveAttribute("href", "/auth/register");
@@ -65,7 +72,7 @@ describe("LoginForm", () => {
         expect(await screen.findByText("Informe um email válido.")).toBeInTheDocument();
         expect(screen.getByText("Informe sua senha.")).toBeInTheDocument();
 
-        expect(mockMutate).not.toHaveBeenCalled();
+        expect(mockLoginWithSystem).not.toHaveBeenCalled();
     });
 
     test("deve chamar loginWithSystem.mutate com os dados corretos ao preencher e submeter o formulário", async () => {
@@ -77,8 +84,8 @@ describe("LoginForm", () => {
 
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        expect(mockMutate).toHaveBeenCalledOnce();
-        expect(mockMutate).toHaveBeenCalledWith({
+        expect(mockLoginWithSystem).toHaveBeenCalledOnce();
+        expect(mockLoginWithSystem).toHaveBeenCalledWith({
             email: "usuario@email.com",
             password: "SenhaForte@123",
         });
@@ -111,5 +118,31 @@ describe("LoginForm", () => {
 
         const submitButton = screen.getByRole("button", { name: "Entrando..." });
         expect(submitButton).toBeDisabled();
+    });
+
+    test("deve chamar loginWithSuap.mutate ao clicar no botão SUAP", async () => {
+        const user = userEvent.setup();
+        renderLoginForm();
+
+        await user.click(screen.getByRole("button", { name: "Continuar com SUAP" }));
+
+        expect(mockLoginWithSuap).toHaveBeenCalledOnce();
+        expect(mockLoginWithSystem).not.toHaveBeenCalled();
+    });
+
+    test("deve desabilitar o botão SUAP enquanto a autenticação estiver pendente", () => {
+        vi.mocked(useAuth).mockReturnValue({
+            ...defaultAuthValues,
+            loginWithSuap: {
+                ...defaultAuthValues.loginWithSuap,
+                isPending: true,
+            },
+        } as AuthContextType);
+
+        renderLoginForm();
+
+        expect(
+            screen.getByRole("button", { name: "Continuar com SUAP" })
+        ).toBeDisabled();
     });
 });

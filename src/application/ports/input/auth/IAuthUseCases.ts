@@ -19,7 +19,7 @@ export interface ILoginWithSystemUseCase {
 }
 
 export interface ILoginWithSuapUseCase {
-  execute(accessCode: string): Promise<{ user: User; groups: Group[] }>;
+  execute(): Promise<void>;
 }
 
 export interface ILoginWithDevelopmentUseCase {

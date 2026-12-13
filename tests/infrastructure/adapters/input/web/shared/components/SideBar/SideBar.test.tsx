@@ -35,26 +35,23 @@ const sidebarRoutes = [
     {
         id: "1",
         path: "/",
-        nav: {
-            label: "Início",
-            icon: Home,
-        },
+        label: "Início",
+        icon: Home,
+        nav: true,
     },
     {
         id: "2",
         path: "/organization",
-        nav: {
-            label: "Organização",
-            icon: UserRoundGroup,
-        },
+        label: "Organização",
+        icon: UserRoundGroup,
+        nav: true
     },
     {
         id: "3",
         path: "/devices",
-        nav: {
-            label: "Dispositivos",
-            icon: ChartColumn,
-        },
+        label: "Dispositivos",
+        icon: ChartColumn,
+        nav: true
     },
 ];
 

@@ -227,7 +227,7 @@ describe("UserContext", () => {
     const { result } = renderUser();
 
     act(() => {
-      result.current.clearAll();
+      result.current.clearAllUser();
     });
 
     expect(result.current.user).toBeNull();

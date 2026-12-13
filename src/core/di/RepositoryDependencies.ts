@@ -15,11 +15,15 @@ import CampusRepository from "@/src/infrastructure/adapters/output/api/repositor
 import FloorRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/FloorRepository";
 import InstitutionRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/InstitutionRepository";
 import RoomRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/RoomRepository";
+import SseRoomRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/SseRoomRepository";
 import SectionRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/SectionRepository";
 
 // Output Adapter
 import { mainApi } from "@/src/infrastructure/adapters/output/api/clients/mainApi";
+import { sseApi } from "@/src/infrastructure/adapters/output/api/clients/sseApi";
 import { exceptionMapperFactory } from "./AdapterOutputApiDependencies";
+
+const sseApiClient = new sseApi();
 
 const repositoryDependencies = {
   // Access
@@ -31,7 +35,7 @@ const repositoryDependencies = {
     mainApi,
     exceptionMapperFactory,
   ),
-  loginWithSuap: new LoginWithSuapRepository(mainApi, exceptionMapperFactory),
+  loginWithSuap: new LoginWithSuapRepository(),
   loginWithSystem: new LoginWithSystemRepository(
     mainApi,
     exceptionMapperFactory,
@@ -45,6 +49,7 @@ const repositoryDependencies = {
   floor: new FloorRepository(mainApi, exceptionMapperFactory),
   institution: new InstitutionRepository(mainApi, exceptionMapperFactory),
   room: new RoomRepository(mainApi, exceptionMapperFactory),
+  sseRoom: new SseRoomRepository(sseApiClient, exceptionMapperFactory),
   section: new SectionRepository(mainApi, exceptionMapperFactory),
 };
 

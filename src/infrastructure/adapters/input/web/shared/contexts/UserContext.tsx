@@ -20,7 +20,7 @@ type UserContextValueType = {
   campus: Campus | null;
   institution: Institution | null;
   isLoading: boolean;
-  clearAll: () => void;
+  clearAllUser: () => void;
   setUser: (user: User | null) => void;
   setGroups: (groups: Group[]) => void;
   refetchUser: () => Promise<void>;
@@ -152,7 +152,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [sessionData?.groups, groupsStorage, setGroups]);
 
-  const clearAll = useCallback(() => {
+  const clearAllUser = useCallback(() => {
     removeUserStorage();
     removeGroupsStorage();
     removeCampusStorage();
@@ -179,7 +179,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       institution: sessionData?.institution ?? null,
       groups: sessionData?.groups ?? [],
       isLoading: isFetchingUser || isFetchingGroups,
-      clearAll,
+      clearAllUser,
       setUser,
       setGroups,
       refetchUser,
@@ -189,7 +189,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       sessionData,
       isFetchingUser,
       isFetchingGroups,
-      clearAll,
+      clearAllUser,
       setUser,
       setGroups,
       refetchUser,

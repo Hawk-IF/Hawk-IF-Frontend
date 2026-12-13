@@ -21,11 +21,13 @@ export default function BrandOrbitRing({
                 animate-[orbit_var(--orbit-duration)_linear_infinite]
                 ${reverse && "direction-[reverse]"}
             `}
-      style={{
-        width: `${percentage}%`,
-        height: `${percentage}%`,
-        "--orbit-duration": `${duration}s`,
-      }}
+      style={
+        {
+          width: `${percentage}%`,
+          height: `${percentage}%`,
+          "--orbit-duration": `${duration}s`,
+        } as React.CSSProperties
+      }
     >
       <BrandOrbitNode size={nodeSize} />
     </div>

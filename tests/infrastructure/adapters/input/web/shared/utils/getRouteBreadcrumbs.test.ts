@@ -9,25 +9,29 @@ describe("getRouteBreadcrumbs", () => {
             id: "home",
             path: "/",
             parentId: null,
-            breadcrumb: { label: "Início" },
+            label: "Início",
+            breadcrumb: true,
         },
         {
             id: "organization",
             path: "/organization",
             parentId: null,
-            breadcrumb: { label: "Organização" },
+            label: "Organização",
+            breadcrumb: true,
         },
         {
             id: "campuses",
             path: "/organization/campuses",
             parentId: "organization",
-            breadcrumb: { label: "Campi" },
+            label: "Campi",
+            breadcrumb: true,
         },
         {
             id: "campus-details",
             path: "/organization/campuses/1",
             parentId: "campuses",
-            breadcrumb: { label: "Detalhes" },
+            label: "Detalhes",
+            breadcrumb: true,
         },
     ] as RouteItem[];
 
@@ -73,18 +77,22 @@ describe("getRouteBreadcrumbs", () => {
                 id: "home",
                 path: "/",
                 parentId: null,
-                breadcrumb: { label: "Início" },
+                label: "Início",
+                breadcrumb: false,
             },
             {
                 id: "organization",
                 path: "/organization",
-                parentId: "home",
+                parentId: null,
+                label: "Organização",
+                breadcrumb: true,
             },
             {
                 id: "campuses",
                 path: "/organization/campuses",
                 parentId: "organization",
-                breadcrumb: { label: "Campi" },
+                label: "Campi",
+                breadcrumb: true,
             },
         ] as RouteItem[];
 
@@ -92,9 +100,9 @@ describe("getRouteBreadcrumbs", () => {
             getRouteBreadcrumbs("/organization/campuses", routesWithoutBreadcrumb)
         ).toEqual([
             {
-                id: "home",
-                label: "Início",
-                path: "/",
+                id: "organization",
+                label: "Organização",
+                path: "/organization",
             },
             {
                 id: "campuses",
@@ -110,7 +118,8 @@ describe("getRouteBreadcrumbs", () => {
                 id: "campuses",
                 path: "/organization/campuses",
                 parentId: "organization",
-                breadcrumb: { label: "Campi" },
+                label: "Campi",
+                breadcrumb: true,
             },
         ] as RouteItem[];
 
@@ -125,13 +134,15 @@ describe("getRouteBreadcrumbs", () => {
                 id: "organization",
                 path: "/organization",
                 parentId: "campuses",
-                breadcrumb: { label: "Organização" },
+                label: "Organização",
+                breadcrumb: true,
             },
             {
                 id: "campuses",
                 path: "/organization/campuses",
                 parentId: "organization",
-                breadcrumb: { label: "Campi" },
+                label: "Campi",
+                breadcrumb: true,
             },
         ] as RouteItem[];
 

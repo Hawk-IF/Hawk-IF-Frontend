@@ -16,13 +16,13 @@ type CampusDetailsAuthDTO = {
 export type UserSimpleDetailsAuthDTO = {
   name: string;
   photo_url: string | null;
+  email: string;
   groups: GroupDetaislAuthDTO[];
 };
 
 export type UserDetailsAuthDTO = UserSimpleDetailsAuthDTO & {
   id: string;
   registration: string | null;
-  email: string;
   campus: CampusDetailsAuthDTO;
   groups: GroupDetaislAuthDTO[];
 };

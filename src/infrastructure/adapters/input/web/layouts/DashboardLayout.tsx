@@ -9,15 +9,15 @@ import {
 } from "@web/shared/components/ui/sidebar";
 
 const DashboardContent = () => {
-  const { isMobile } = useSidebar();
+  const { isMobile, openMobile } = useSidebar();
 
   return (
-    <SidebarInset className="p-6">
-      {isMobile && (
+    <SidebarInset className="p-10">
+      {isMobile && !openMobile && (
         <SideBarMenuButton className="fixed bg-sidebar hover:bg-sidebar/90 hover:scale-102 transition-all p-1.5" />
       )}
 
-      <main className={isMobile ? "mt-10" : ""}>
+      <main className={`flex flex-col gap-7 ${isMobile ? "mt-15" : "mt-5"}`}>
         <Breadcrumb />
 
         <Outlet />
@@ -37,7 +37,7 @@ const DashboardLayout = () => {
           "--sidebar-width-mobile": "min(20rem, 85vw)",
         } as React.CSSProperties
       }
-      className="min-h-screen w-full bg-[#F8FAFC]"
+      className="min-h-screen w-full bg-slate-50"
     >
       <SideBar />
       <DashboardContent />

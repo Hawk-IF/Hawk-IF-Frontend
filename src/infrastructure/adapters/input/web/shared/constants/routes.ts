@@ -1,24 +1,30 @@
 // Lucide Icons
-import { type LucideIcon, House, Settings, UserRoundGroup } from "lucide-react";
+import {
+  type LucideIcon,
+  House,
+  Settings,
+  UsersRound,
+  LogIn,
+  UserPlus,
+  DoorOpen,
+  Building2,
+  Cpu,
+  Layers,
+  Building,
+} from "lucide-react";
 
 // Types
 import type { AccessControl } from "../types/access.types";
 
-export type RouteItemBreadcrumb = {
-  label: string;
-};
-
-type RouteItemNav = {
-  label: string;
-  icon: LucideIcon;
-};
-
 export type RouteItem = AccessControl & {
   id: string;
   path: string;
-  nav?: RouteItemNav;
   parentId: string | null;
-  breadcrumb?: RouteItemBreadcrumb;
+  label: string;
+  description?: string;
+  icon: LucideIcon;
+  nav: boolean;
+  breadcrumb: boolean;
   quick_access: boolean;
 };
 
@@ -28,7 +34,11 @@ export const ROUTES = {
     path: "/auth/login",
     allowList: "*",
     blockList: null,
+    label: "Entrar",
+    icon: LogIn,
     parentId: null,
+    nav: false,
+    breadcrumb: false,
     quick_access: false,
   },
   REGISTER: {
@@ -37,6 +47,10 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     parentId: null,
+    label: "Cadastrar",
+    icon: UserPlus,
+    nav: false,
+    breadcrumb: false,
     quick_access: false,
   },
   HOME: {
@@ -44,14 +58,11 @@ export const ROUTES = {
     path: "/",
     allowList: "*",
     blockList: null,
-    nav: {
-      label: "Início",
-      icon: House,
-    },
-    breadcrumb: {
-      label: "Início",
-    },
+    label: "Início",
+    icon: House,
     parentId: null,
+    nav: true,
+    breadcrumb: true,
     quick_access: false,
   },
   ORGANIZATION: {
@@ -59,29 +70,227 @@ export const ROUTES = {
     path: "/organization",
     allowList: "*",
     blockList: null,
-    nav: {
-      label: "Organização",
-      icon: UserRoundGroup,
-    },
-    breadcrumb: {
-      label: "Organização",
-    },
+    label: "Organização",
+    description: "Central de gestão estrutural e de inventário do sistema",
+    icon: UsersRound,
     parentId: null,
+    nav: true,
+    breadcrumb: true,
     quick_access: true,
   },
+
+  LIST_ROOMS: {
+    id: "dashboard.organization.list_rooms",
+    path: "/organization/rooms",
+    allowList: "*",
+    blockList: null,
+    label: "Salas",
+    description: "Gerencie e consulte todas as salas cadastradas no campus",
+    icon: DoorOpen,
+    parentId: "dashboard.organization",
+    nav: false,
+    breadcrumb: true,
+    quick_access: true,
+  },
+  CREATE_ROOM: {
+    id: "dashboard.organization.create_room",
+    path: "/organization/rooms/create",
+    allowList: "*",
+    blockList: null,
+    label: "Nova Sala",
+    description: "Cadastre uma nova sala e vincule-a a um andar e bloco",
+    icon: DoorOpen,
+    parentId: "dashboard.organization.list_rooms",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+  DETAIL_ROOM: {
+    id: "dashboard.organization.detail_room",
+    path: "/organization/rooms/:id",
+    allowList: "*",
+    blockList: null,
+    label: "Detalhes da Sala",
+    description: "Visualize e edite as informações e dispositivos da sala",
+    icon: DoorOpen,
+    parentId: "dashboard.organization.list_rooms",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+
+  LIST_FLOORS: {
+    id: "dashboard.organization.list_floors",
+    path: "/organization/floors",
+    allowList: "*",
+    blockList: null,
+    label: "Andares",
+    description: "Gerencie e consulte os andares ou pavimentos dos blocos",
+    icon: Layers,
+    parentId: "dashboard.organization",
+    nav: false,
+    breadcrumb: true,
+    quick_access: true,
+  },
+  CREATE_FLOOR: {
+    id: "dashboard.organization.create_floor",
+    path: "/organization/floors/create",
+    allowList: "*",
+    blockList: null,
+    label: "Novo Andar",
+    description: "Cadastre um novo andar e vincule-o a um bloco",
+    icon: Layers,
+    parentId: "dashboard.organization.list_floors",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+  DETAIL_FLOOR: {
+    id: "dashboard.organization.detail_floor",
+    path: "/organization/floors/:id",
+    allowList: "*",
+    blockList: null,
+    label: "Detalhes do Andar",
+    description: "Visualize e edite as informações e salas do andar",
+    icon: Layers,
+    parentId: "dashboard.organization.list_floors",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+
+  LIST_SECTIONS: {
+    id: "dashboard.organization.list_sections",
+    path: "/organization/sections",
+    allowList: "*",
+    blockList: null,
+    label: "Blocos",
+    description:
+      "Gerencie e consulte os blocos estruturais cadastrados no campus",
+    icon: Building,
+    parentId: "dashboard.organization",
+    nav: false,
+    breadcrumb: true,
+    quick_access: true,
+  },
+  CREATE_SECTION: {
+    id: "dashboard.organization.create_section",
+    path: "/organization/sections/create",
+    allowList: "*",
+    blockList: null,
+    label: "Novo Bloco",
+    description: "Cadastre um novo bloco e vincule-o a um campus",
+    icon: Building,
+    parentId: "dashboard.organization.list_sections",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+  DETAIL_SECTION: {
+    id: "dashboard.organization.detail_section",
+    path: "/organization/sections/:id",
+    allowList: "*",
+    blockList: null,
+    label: "Detalhes do Bloco",
+    description: "Visualize e edite as informações, andares e salas do bloco",
+    icon: Building,
+    parentId: "dashboard.organization.list_sections",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+
+  LIST_CAMPUSES: {
+    id: "dashboard.organization.list_campuses",
+    path: "/organization/campuses",
+    allowList: "*",
+    blockList: null,
+    label: "Campi",
+    description: "Gerencie e consulte os campi da instituição",
+    icon: Building2,
+    parentId: "dashboard.organization",
+    nav: false,
+    breadcrumb: true,
+    quick_access: true,
+  },
+  CREATE_CAMPUS: {
+    id: "dashboard.organization.create_campus",
+    path: "/organization/campuses/create",
+    allowList: "*",
+    blockList: null,
+    label: "Novo Campus",
+    description: "Cadastre um novo campus na estrutura da instituição",
+    icon: Building2,
+    parentId: "dashboard.organization.list_campuses",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+  DETAIL_CAMPUS: {
+    id: "dashboard.organization.detail_campus",
+    path: "/organization/campuses/:id",
+    allowList: "*",
+    blockList: null,
+    label: "Detalhes do Campus",
+    description: "Visualize e edite os dados estruturais e blocos do campus",
+    icon: Building2,
+    parentId: "dashboard.organization.list_campuses",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+
+  LIST_DEVICES: {
+    id: "dashboard.organization.list_devices",
+    path: "/organization/devices",
+    allowList: "*",
+    blockList: null,
+    label: "Dispositivos",
+    description:
+      "Monitore e gerencie todos os dispositivos vinculados ao campus",
+    icon: Cpu,
+    parentId: "dashboard.organization",
+    nav: false,
+    breadcrumb: true,
+    quick_access: true,
+  },
+  CREATE_DEVICE: {
+    id: "dashboard.organization.create_device",
+    path: "/organization/devices/create",
+    allowList: "*",
+    blockList: null,
+    label: "Novo Dispositivo",
+    description: "Cadastre um novo dispositivo e associe-o a um espaço físico",
+    icon: Cpu,
+    parentId: "dashboard.organization.list_devices",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+  DETAIL_DEVICE: {
+    id: "dashboard.organization.detail_device",
+    path: "/organization/devices/:id",
+    allowList: "*",
+    blockList: null,
+    label: "Detalhes do Dispositivo",
+    description: "Visualize status, configurações e histórico do dispositivo",
+    icon: Cpu,
+    parentId: "dashboard.organization.list_devices",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+
   SETTINGS: {
     id: "dashboard.settings",
     path: "/settings",
     allowList: "*",
     blockList: null,
-    nav: {
-      label: "Configurações",
-      icon: Settings,
-    },
-    breadcrumb: {
-      label: "Configurações",
-    },
+    label: "Configurações",
+    icon: Settings,
     parentId: null,
+    nav: true,
+    breadcrumb: true,
     quick_access: true,
   },
 } as const satisfies Record<string, RouteItem>;

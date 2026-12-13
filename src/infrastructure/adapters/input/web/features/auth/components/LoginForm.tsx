@@ -27,9 +27,8 @@ import {
 export default function LoginForm() {
   const location = useLocation();
 
-  const { loginWithSystem } = useAuth();
+  const { loginWithSystem, loginWithSuap } = useAuth();
   const { reset: resetLoginWithSystem } = loginWithSystem;
-  const enableSuap = false; // TODO: Integrar autenticação com SUAP.
 
   const form = useForm<LoginWithSystemSchemaFormValues>({
     resolver: zodResolver(LoginWithSystemSchema),
@@ -91,7 +90,8 @@ export default function LoginForm() {
           <Button
             type="button"
             variant="outline"
-            disabled={!enableSuap}
+            onClick={() => loginWithSuap.mutate()}
+            disabled={loginWithSuap.isPending}
             className="
                             h-12 w-full rounded-lg
                             border-slate-200/80
@@ -101,6 +101,7 @@ export default function LoginForm() {
                             hover:border-emerald-200
                             hover:bg-emerald-50/50
                             disabled:opacity-60
+                            cursor-pointer
                         "
           >
             Continuar com SUAP

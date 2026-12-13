@@ -18,7 +18,7 @@ export default function SideBarMenuButton({
         toggleSidebar();
         onClick?.(e);
       }}
-      className={`rounded-lg w-fit cursor-pointer ${className}`}
+      className={`z-100 rounded-lg w-fit cursor-pointer ${className}`}
       {...props}
     >
       <PanelLeft className="size-6 text-white" />

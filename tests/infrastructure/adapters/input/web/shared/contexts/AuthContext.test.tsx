@@ -1,6 +1,5 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import {
     describe,
     test,
@@ -10,8 +9,10 @@ import {
     beforeEach,
 } from "vitest";
 
+import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "@web/shared/contexts/AuthContext";
 import { useUser } from "@web/shared/contexts/UserContext";
+import { useLocalStorage } from "@web/shared/contexts/LocalStorageContext";
 import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
 
 import type User from "@domain/entities/access/UserEntity";
@@ -23,12 +24,18 @@ vi.mock("@web/shared/contexts/UserContext", () => ({
     useUser: vi.fn(),
 }));
 
+vi.mock("@web/shared/contexts/LocalStorageContext", () => ({
+    useLocalStorage: vi.fn(),
+}));
+
 const mockedUseUser = vi.mocked(useUser);
+const mockedUseLocalStorage = vi.mocked(useLocalStorage);
 
 const mockSetUser = vi.fn();
 const mockSetGroups = vi.fn();
 const mockRefetchUser = vi.fn();
-const mockClearAll = vi.fn();
+const mockClearAllUser = vi.fn();
+const mockRemoveQuickAccessIds = vi.fn();
 
 const mockAuthResult = {
     user: {} as User,
@@ -62,8 +69,15 @@ describe("AuthContext", () => {
             setUser: mockSetUser,
             setGroups: mockSetGroups,
             refetchUser: mockRefetchUser,
-            clearAll: mockClearAll,
+            clearAllUser: mockClearAllUser,
         } as unknown as ReturnType<typeof useUser>);
+
+        mockedUseLocalStorage.mockReturnValue({
+            quickAccessIds: [],
+            setQuickAccessIds: vi.fn(),
+            removeQuickAccessIds: mockRemoveQuickAccessIds,
+            clearAllStorage: vi.fn(),
+        } as ReturnType<typeof useLocalStorage>);
 
         vi.spyOn(
             useCaseDependencies.verifyToken,
@@ -147,11 +161,13 @@ describe("AuthContext", () => {
         });
 
         expect(result.current.isAuthenticated).toBe(false);
-        expect(mockClearAll).toHaveBeenCalledOnce();
+
+        expect(mockClearAllUser).toHaveBeenCalledOnce();
+        expect(mockRemoveQuickAccessIds).toHaveBeenCalledOnce();
     });
 
     test.each<{
-        name: "register" | "loginWithSystem" | "loginWithDevelopment" | "loginWithSuap";
+        name: "register" | "loginWithSystem" | "loginWithDevelopment";
         trigger: (auth: AuthContextType) => Promise<unknown>;
         expectedArgs: unknown[];
     }>([
@@ -188,14 +204,6 @@ describe("AuthContext", () => {
                 }),
             expectedArgs: ["dev@email.com"],
         },
-        {
-            name: "loginWithSuap",
-            trigger: (auth) =>
-                auth.loginWithSuap.mutateAsync({
-                    accessCode: "codigo-suap-123",
-                }),
-            expectedArgs: ["codigo-suap-123"],
-        },
     ])(
         "deve autenticar e atualizar os dados do usuário ao chamar $name",
         async ({ name, trigger, expectedArgs }) => {
@@ -226,6 +234,30 @@ describe("AuthContext", () => {
             });
         }
     );
+
+    test("deve iniciar a autenticação SUAP ao chamar loginWithSuap", async () => {
+        const spy = vi
+            .spyOn(useCaseDependencies.loginWithSuap, "execute")
+            .mockResolvedValue();
+
+        const { result } = renderHook(() => useAuth(), {
+            wrapper: createWrapper(),
+        });
+
+        await waitFor(() => {
+            expect(result.current.verifyToken.isFetched).toBe(true);
+        });
+
+        await act(async () => {
+            await result.current.loginWithSuap.mutateAsync();
+        });
+
+        expect(spy).toHaveBeenCalledOnce();
+
+        expect(mockSetUser).not.toHaveBeenCalled();
+        expect(mockSetGroups).not.toHaveBeenCalled();
+        expect(result.current.isAuthenticated).toBe(false);
+    });
 
     test("deve manter isAuthenticated como false quando a autenticação falhar", async () => {
         vi.spyOn(
@@ -287,7 +319,8 @@ describe("AuthContext", () => {
             expect(result.current.verifyToken.isFetched).toBe(true);
         });
 
-        mockClearAll.mockClear();
+        mockClearAllUser.mockClear();
+        mockRemoveQuickAccessIds.mockClear();
 
         await act(async () => {
             await expect(
@@ -295,7 +328,9 @@ describe("AuthContext", () => {
             ).rejects.toThrow("Sem refresh");
         });
 
-        expect(mockClearAll).toHaveBeenCalledOnce();
+        expect(mockClearAllUser).toHaveBeenCalledOnce();
+        expect(mockRemoveQuickAccessIds).toHaveBeenCalledOnce();
+
         expect(result.current.isAuthenticated).toBe(false);
     });
 
@@ -323,7 +358,10 @@ describe("AuthContext", () => {
         });
 
         expect(useCaseDependencies.logout.execute).toHaveBeenCalledOnce();
-        expect(mockClearAll).toHaveBeenCalledOnce();
+
+        expect(mockClearAllUser).toHaveBeenCalledOnce();
+        expect(mockRemoveQuickAccessIds).toHaveBeenCalledOnce();
+
         await waitFor(() => {
             expect(result.current.isAuthenticated).toBe(false);
         });

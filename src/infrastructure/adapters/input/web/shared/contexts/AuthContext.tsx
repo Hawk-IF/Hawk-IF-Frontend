@@ -18,6 +18,7 @@ import {
 
 // Contexts
 import { useUser } from "./UserContext";
+import { useLocalStorage } from "./LocalStorageContext";
 
 type AuthContextValueType = {
   isAuthenticated: boolean;
@@ -32,11 +33,7 @@ type AuthContextValueType = {
     Error,
     { email: string }
   >;
-  loginWithSuap: UseMutationResult<
-    { user: User; groups: Group[] },
-    Error,
-    { accessCode: string }
-  >;
+  loginWithSuap: UseMutationResult<void, Error, void>;
   loginWithSystem: UseMutationResult<
     { user: User; groups: Group[] },
     Error,
@@ -54,14 +51,21 @@ type AuthProviderProps = {
 };
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const { setUser, setGroups, refetchUser, clearAll } = useUser();
+  const { removeQuickAccessIds } = useLocalStorage();
+  const { setUser, setGroups, refetchUser, clearAllUser } = useUser();
   const queryClient = useQueryClient();
 
   const setAuthStatus = (status: boolean) => {
     queryClient.setQueryData(["auth", "verify-token"], status);
   };
 
-  const handleAuthSuccess = (data: { user: User; groups: Group[] }) => {
+  const handleUnauthenticated = () => {
+    setAuthStatus(false);
+    clearAllUser();
+    removeQuickAccessIds();
+  };
+
+  const handleAuthenticated = (data: { user: User; groups: Group[] }) => {
     setAuthStatus(true);
     setUser(data.user);
     setGroups(data.groups);
@@ -80,25 +84,23 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       campus_id: string;
     }) =>
       useCaseDependencies.register.execute(name, email, password, campus_id),
-    onSuccess: handleAuthSuccess,
+    onSuccess: handleAuthenticated,
   });
 
   const loginWithDevelopment = useMutation({
     mutationFn: ({ email }: { email: string }) =>
       useCaseDependencies.loginWithDevelopment.execute(email),
-    onSuccess: handleAuthSuccess,
+    onSuccess: handleAuthenticated,
   });
 
   const loginWithSuap = useMutation({
-    mutationFn: ({ accessCode }: { accessCode: string }) =>
-      useCaseDependencies.loginWithSuap.execute(accessCode),
-    onSuccess: handleAuthSuccess,
+    mutationFn: () => useCaseDependencies.loginWithSuap.execute(),
   });
 
   const loginWithSystem = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       useCaseDependencies.loginWithSystem.execute(email, password),
-    onSuccess: handleAuthSuccess,
+    onSuccess: handleAuthenticated,
   });
 
   const refreshToken = useMutation({
@@ -108,8 +110,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       await refetchUser();
     },
     onError: () => {
-      setAuthStatus(false);
-      clearAll();
+      handleUnauthenticated();
     },
     retry: false,
   });
@@ -138,8 +139,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const logout = useMutation({
     mutationFn: () => useCaseDependencies.logout.execute(),
     onSettled: () => {
-      setAuthStatus(false);
-      clearAll();
+      handleUnauthenticated();
     },
   });
 

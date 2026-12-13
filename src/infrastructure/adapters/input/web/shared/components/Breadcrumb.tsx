@@ -18,17 +18,24 @@ export default function Breadcrumb() {
 
   return (
     <ShadcnBreadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="gap-2">
         {breadcrumbs.map((item, index) => {
           const isLast = index === breadcrumbs.length - 1;
 
           return (
-            <BreadcrumbItem key={item.id}>
+            <BreadcrumbItem key={item.id} className="gap-2">
               {isLast ? (
-                <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                <BreadcrumbPage className="font-semibold text-foreground">
+                  {item.label}
+                </BreadcrumbPage>
               ) : (
                 <BreadcrumbLink asChild>
-                  <Link to={item.path}>{item.label}</Link>
+                  <Link
+                    to={item.path}
+                    className="text-muted-foreground transition-colors hover:text-emerald-700"
+                  >
+                    {item.label}
+                  </Link>
                 </BreadcrumbLink>
               )}
 

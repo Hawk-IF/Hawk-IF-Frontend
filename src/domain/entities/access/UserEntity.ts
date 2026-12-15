@@ -11,11 +11,12 @@ import notUndefinedValidator from "../../validators/NotUndefinedValidator";
 // Value Objects
 import Email from "../../valueObjects/Email";
 import UUID from "../../valueObjects/UUID";
+import Registration from "../../valueObjects/Registration";
 
 class User extends BaseEntity {
   private _name?: string;
   private _photo_url?: string | null;
-  private _registration?: string | null;
+  private _registration?: Registration | null;
   private _email?: Email;
   private _campus_id?: UUID;
 
@@ -23,7 +24,7 @@ class User extends BaseEntity {
     this: new () => T,
     name: string,
     photo_url: string | null,
-    registration: string | null,
+    registration: Registration | null,
     email: Email,
     campus_id: UUID,
     created_by: UUID | null,
@@ -53,7 +54,7 @@ class User extends BaseEntity {
     id?: UUID,
     name?: string,
     photo_url?: string | null,
-    registration?: string | null,
+    registration?: Registration | null,
     email?: Email,
     campus_id?: UUID,
     created_at?: Date,
@@ -110,11 +111,11 @@ class User extends BaseEntity {
     this._photo_url = new_photo_url;
   }
 
-  get registration(): string | null | undefined {
+  get registration(): Registration | null | undefined {
     return this._registration;
   }
 
-  private set registration(new_registration: string | null) {
+  private set registration(new_registration: Registration | null) {
     const notUndefinedValidate = notUndefinedValidator.validate(
       "registration",
       new_registration,

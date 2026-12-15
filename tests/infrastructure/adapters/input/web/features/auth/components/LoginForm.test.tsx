@@ -53,7 +53,7 @@ describe("LoginForm", () => {
     test("deve renderizar o formulário de login corretamente", () => {
         renderLoginForm();
 
-        expect(screen.getByLabelText("Email")).toBeInTheDocument();
+        expect(screen.getByLabelText("Usuário")).toBeInTheDocument();
         expect(screen.getByLabelText("Senha")).toBeInTheDocument();
 
         expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("LoginForm", () => {
 
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        expect(await screen.findByText("Informe um email válido.")).toBeInTheDocument();
+        expect(await screen.findByText("Informe um email ou matrícula válido.")).toBeInTheDocument();
         expect(screen.getByText("Informe sua senha.")).toBeInTheDocument();
 
         expect(mockLoginWithSystem).not.toHaveBeenCalled();
@@ -79,14 +79,14 @@ describe("LoginForm", () => {
         const user = userEvent.setup();
         renderLoginForm();
 
-        await user.type(screen.getByLabelText("Email"), "usuario@email.com");
+        await user.type(screen.getByLabelText("Usuário"), "usuario@email.com");
         await user.type(screen.getByLabelText("Senha"), "SenhaForte@123");
 
         await user.click(screen.getByRole("button", { name: "Entrar" }));
 
         expect(mockLoginWithSystem).toHaveBeenCalledOnce();
         expect(mockLoginWithSystem).toHaveBeenCalledWith({
-            email: "usuario@email.com",
+            identifier: "usuario@email.com",
             password: "SenhaForte@123",
         });
     });

@@ -9,9 +9,16 @@ type TestDto = {
   quantity: number;
 };
 
+type TestModel = {
+  total: number;
+};
+
 class TestSseRepository extends BaseSseRepository {
-  connect(callbacks: SseCallbacks<TestDto>) {
-    return this.handleConnection("/rooms/quantity", callbacks);
+  connect(
+    callbacks: SseCallbacks<TestModel>,
+    mapper: (dto: TestDto) => TestModel = (dto) => ({ total: dto.quantity }),
+  ) {
+    return this.handleConnection("/rooms/quantity", callbacks, mapper);
   }
 }
 
@@ -33,11 +40,11 @@ describe("BaseSseRepository", () => {
     vi.clearAllMocks();
   });
 
-  test("deve estabelecer conexão SSE utilizando o método GET", () => {
+  test("deve estabelecer conexão SSE utilizando o método GET e retornar função de desconexão", () => {
     const disconnect = vi.fn();
     mockConnect.mockReturnValue(disconnect);
 
-    const callbacks = {
+    const callbacks: SseCallbacks<TestModel> = {
       onMessage: vi.fn(),
       onError: vi.fn(),
     };
@@ -49,7 +56,7 @@ describe("BaseSseRepository", () => {
       "/rooms/quantity",
       { method: "GET" },
       expect.objectContaining({
-        onMessage: callbacks.onMessage,
+        onMessage: expect.any(Function),
         onError: expect.any(Function),
       }),
     );
@@ -57,26 +64,32 @@ describe("BaseSseRepository", () => {
     expect(result).toBe(disconnect);
   });
 
-  test("deve encaminhar mensagens recebidas para onMessage", () => {
-    const callbacks = {
+  test("deve transformar e encaminhar mensagens recebidas para onMessage usando o mapper", () => {
+    const callbacks: SseCallbacks<TestModel> = {
       onMessage: vi.fn(),
       onError: vi.fn(),
     };
 
-    repository.connect(callbacks);
+    const mapper = vi.fn((dto: TestDto): TestModel => ({
+      total: dto.quantity * 2,
+    }));
 
-    const options = mockConnect.mock.calls[0][2];
+    repository.connect(callbacks, mapper);
 
+    const connectionCallbacks = mockConnect.mock.calls[0][2];
     const dto: TestDto = { quantity: 10 };
 
-    options.onMessage(dto);
+    connectionCallbacks.onMessage(dto);
+
+    expect(mapper).toHaveBeenCalledOnce();
+    expect(mapper).toHaveBeenCalledWith(dto);
 
     expect(callbacks.onMessage).toHaveBeenCalledOnce();
-    expect(callbacks.onMessage).toHaveBeenCalledWith(dto);
+    expect(callbacks.onMessage).toHaveBeenCalledWith({ total: 20 });
   });
 
   test("deve mapear erros antes de encaminhá-los para onError", () => {
-    const callbacks = {
+    const callbacks: SseCallbacks<TestModel> = {
       onMessage: vi.fn(),
       onError: vi.fn(),
     };
@@ -88,9 +101,9 @@ describe("BaseSseRepository", () => {
 
     repository.connect(callbacks);
 
-    const options = mockConnect.mock.calls[0][2];
+    const connectionCallbacks = mockConnect.mock.calls[0][2];
 
-    options.onError(originalError);
+    connectionCallbacks.onError(originalError);
 
     expect(mockCreate).toHaveBeenCalledOnce();
     expect(mockCreate).toHaveBeenCalledWith(originalError);

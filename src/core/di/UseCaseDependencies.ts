@@ -14,10 +14,17 @@ import LogoutUseCase from "@application/usecases/auth/LogoutUseCase";
 import RefreshTokenUseCase from "@application/usecases/auth/RefreshTokenUseCase";
 import VerifyTokenUseCase from "@application/usecases/auth/VerifyTokenUseCase";
 
+// UseCases - Devices
+import GetAllDevicesUseCase from "@application/usecases/devices/GetAllDevicesUseCase";
+
 // UseCases - Locations
 import GetAllCampusesUseCase from "@application/usecases/locations/GetAllCampusesUseCase";
 import GetAllInstitutionsUseCase from "@application/usecases/locations/GetAllInstitutionsUseCase";
-import { MonitorRoomQuantityStatusUseCase } from "@/src/application/usecases/locations/MonitorRoomQuantityStatusUseCase";
+import GetAllRoomsUseCase from "@/src/application/usecases/locations/GetAllRoomsUseCase";
+import GetAllFloorsUseCase from "@/src/application/usecases/locations/GetAllFloorsUseCase";
+import GetAllSectionsUseCase from "@/src/application/usecases/locations/GetAllSectionsUseCase";
+import MonitorRoomQuantityStatusUseCase from "@/src/application/usecases/locations/MonitorRoomQuantityStatusUseCase";
+import MonitorRoomByIdUseCase from "@/src/application/usecases/locations/MonitorRoomByIdUseCase";
 
 const useCaseDependencies = {
   // Access
@@ -42,13 +49,20 @@ const useCaseDependencies = {
   verifyToken: new VerifyTokenUseCase(repositoryDependencies.verifyToken),
 
   // Locations
-  getAllCampuses: new GetAllCampusesUseCase(repositoryDependencies.campus),
   getAllInstitutions: new GetAllInstitutionsUseCase(
     repositoryDependencies.institution,
   ),
+  getAllCampuses: new GetAllCampusesUseCase(repositoryDependencies.campus),
+  getAllSections: new GetAllSectionsUseCase(repositoryDependencies.section),
+  getAllFloors: new GetAllFloorsUseCase(repositoryDependencies.floor),
+  getAllRooms: new GetAllRoomsUseCase(repositoryDependencies.room),
   monitorRoomQuantityStatus: new MonitorRoomQuantityStatusUseCase(
     repositoryDependencies.sseRoom,
   ),
+  monitorRoomById: new MonitorRoomByIdUseCase(repositoryDependencies.sseRoom),
+
+  // Devices
+  getAllDevices: new GetAllDevicesUseCase(repositoryDependencies.device),
 };
 
 export default useCaseDependencies;

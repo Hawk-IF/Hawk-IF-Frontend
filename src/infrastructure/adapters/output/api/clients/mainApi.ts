@@ -8,11 +8,15 @@ import { NetworkException } from "../exceptions/NetworkException";
 import { TimeoutException } from "../exceptions/TimeoutException";
 import { ServerUnavailableException } from "../exceptions/ServerUnavailableException";
 import { ApiException } from "../exceptions/ApiException";
+import { serializeRepeatedParams } from "../utils/serializeRepeatedParams";
 
 const mainApi = axios.create({
   baseURL: Settings.API_URL,
   withCredentials: true,
   timeout: Settings.API_TIMEOUT,
+  paramsSerializer: {
+    serialize: serializeRepeatedParams,
+  },
   headers: {
     "Content-Type": "application/json",
   },

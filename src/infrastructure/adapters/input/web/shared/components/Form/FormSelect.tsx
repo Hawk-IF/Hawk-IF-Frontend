@@ -21,10 +21,14 @@ type SelectOption = {
   value: string;
 };
 
-type FormSelectProps<T extends FieldValues> = {
-  control: Control<T>;
-  name: FieldPath<T>;
-  label: string;
+type FormSelectProps<
+  TInput extends FieldValues,
+  TContext = unknown,
+  TOutput extends FieldValues = TInput,
+> = {
+  control: Control<TInput, TContext, TOutput>;
+  name: FieldPath<TInput>;
+  label?: string;
   placeholder: string;
   options: SelectOption[];
   icon?: LucideIcon;
@@ -32,7 +36,11 @@ type FormSelectProps<T extends FieldValues> = {
   children?: ReactNode;
 };
 
-export default function FormSelect<T extends FieldValues>({
+export default function FormSelect<
+  TInput extends FieldValues,
+  TContext = unknown,
+  TOutput extends FieldValues = TInput,
+>({
   control,
   name,
   label,
@@ -41,7 +49,7 @@ export default function FormSelect<T extends FieldValues>({
   icon: Icon,
   disabled = false,
   children,
-}: FormSelectProps<T>) {
+}: FormSelectProps<TInput, TContext, TOutput>) {
   const id = useId();
   const hasOptions = options.length > 0;
 
@@ -51,9 +59,11 @@ export default function FormSelect<T extends FieldValues>({
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={id} className="text-slate-700">
-            {label}
-          </FieldLabel>
+          {label && (
+            <FieldLabel htmlFor={id} className="text-slate-700">
+              {label}
+            </FieldLabel>
+          )}
 
           <div className="relative">
             {Icon && (
@@ -78,8 +88,8 @@ export default function FormSelect<T extends FieldValues>({
                 aria-invalid={fieldState.invalid}
                 onBlur={field.onBlur}
                 className={`
-                  text-slate-500 md:text-base text-sm shadow-sm
-                  py-6 w-full rounded-lg
+                  text-slate-500 text-sm shadow-sm
+                  h-12! w-full rounded-lg
                   border-slate-200 bg-white
                   ${Icon && "pl-12"}
                   transition-all
@@ -95,17 +105,16 @@ export default function FormSelect<T extends FieldValues>({
                 align="start"
                 sideOffset={5}
                 className="
-                  z-50
-                  w-(--radix-select-trigger-width)
-                  max-h-64
-                  overflow-y-auto
-
-                  rounded-xl
-                  border border-slate-200
-                  bg-white
-
-                  shadow-lg shadow-slate-900/10
-                  ring-1 ring-emerald-700
+                    z-50
+                    w-(--radix-select-trigger-width)
+                    max-h-64
+                    overflow-y-auto
+                    scrollbar-thin
+                    [scrollbar-color:#cbd5e1_transparent]
+                    rounded-xl
+                    bg-white
+                    shadow-lg shadow-slate-900/10
+                    ring-1 ring-slate-200
                 "
               >
                 <div className="flex flex-col gap-1.5 p-2">

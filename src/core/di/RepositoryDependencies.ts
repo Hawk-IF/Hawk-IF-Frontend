@@ -18,6 +18,9 @@ import RoomRepository from "@/src/infrastructure/adapters/output/api/repositorie
 import SseRoomRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/SseRoomRepository";
 import SectionRepository from "@/src/infrastructure/adapters/output/api/repositories/locations/SectionRepository";
 
+// Repositories - Devices
+import DeviceRepository from "@/src/infrastructure/adapters/output/api/repositories/devices/DeviceRepository";
+
 // Output Adapter
 import { mainApi } from "@/src/infrastructure/adapters/output/api/clients/mainApi";
 import { sseApi } from "@/src/infrastructure/adapters/output/api/clients/sseApi";
@@ -43,6 +46,9 @@ const repositoryDependencies = {
   logout: new LogoutRepository(mainApi, exceptionMapperFactory),
   refreshToken: new RefreshTokenRepository(mainApi, exceptionMapperFactory),
   verifyToken: new VerifyTokenRepository(mainApi, exceptionMapperFactory),
+
+  // Devices
+  device: new DeviceRepository(mainApi, exceptionMapperFactory),
 
   // Locations
   campus: new CampusRepository(mainApi, exceptionMapperFactory),

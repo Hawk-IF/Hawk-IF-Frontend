@@ -1,3 +1,4 @@
+import { matchPath } from "react-router";
 import type { RouteItem } from "@web/shared/constants/routes";
 
 export type BreadcrumbItem = {
@@ -15,7 +16,8 @@ export function getRouteBreadcrumbs(
 
   for (const route of routes) {
     routeById.set(route.id, route);
-    if (route.path === pathname) {
+
+    if (matchPath({ path: route.path, end: true }, pathname)) {
       current = route;
     }
   }

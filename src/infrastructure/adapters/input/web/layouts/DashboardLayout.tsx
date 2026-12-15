@@ -12,7 +12,7 @@ const DashboardContent = () => {
   const { isMobile, openMobile } = useSidebar();
 
   return (
-    <SidebarInset className="p-10">
+    <SidebarInset className="p-10 overflow-x-auto">
       {isMobile && !openMobile && (
         <SideBarMenuButton className="fixed bg-sidebar hover:bg-sidebar/90 hover:scale-102 transition-all p-1.5" />
       )}

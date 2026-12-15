@@ -8,16 +8,16 @@ const variantStyles: Record<
   { badgeBg: string; iconColor: string }
 > = {
   used: {
-    badgeBg: "bg-red-100/80",
-    iconColor: "text-red-900",
+    badgeBg: "bg-amber-100/80",
+    iconColor: "text-amber-900",
   },
   free: {
     badgeBg: "bg-emerald-100/80",
     iconColor: "text-emerald-900",
   },
   inaccessible: {
-    badgeBg: "bg-amber-100/80",
-    iconColor: "text-amber-900",
+    badgeBg: "bg-red-100/80",
+    iconColor: "text-red-900",
   },
   neutral: {
     badgeBg: "bg-slate-200/80",

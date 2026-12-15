@@ -2,17 +2,24 @@ import { type AxiosResponse } from "axios";
 import { type ICampusRepository } from "@application/ports/output/locations/ICampusRepositories";
 import { BaseRepository } from "../BaseRepository";
 import Campus from "@/src/domain/entities/locations/CampusEntity";
+import Institution from "@/src/domain/entities/locations/InstitutionEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
 import type {
   PaginationParams,
   PaginatedResult,
 } from "@application/ports/shared/Pagination";
 
+type InstitutionResponse = {
+  id: string;
+  name: string;
+  acronym: string;
+};
+
 type CampusResponse = {
   id: string;
   name: string;
   acronym: string;
-  institution_id: string;
+  institution: InstitutionResponse;
 };
 
 type CampusPayload = {
@@ -24,46 +31,64 @@ type CampusPayload = {
 class CampusRepository extends BaseRepository implements ICampusRepository {
   async findAll(
     paginationParams?: PaginationParams,
-    institution_id?: UUID,
-  ): Promise<PaginatedResult<Campus>> {
+    institution?: Institution,
+  ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>> {
     return this.handlePaginatedRequest(async ({ offset, limit }) => {
       const { data } = await this.api.get<PaginatedResult<CampusResponse>>(
         "/organization/campuses",
         {
-          params: { offset, limit, institution_id: institution_id?.value },
+          params: { offset, limit, institution_id: institution?.id?.value },
         },
       );
 
       return {
         total: data.total,
-        data: data.data.map((element) =>
-          Campus.reconstruct(
-            new UUID(element.id),
-            element.name,
-            element.acronym,
-            new UUID(element.institution_id),
-          ),
-        ),
+        data: data.data.map((element) => {
+          return {
+            campus: Campus.reconstruct(
+              new UUID(element.id),
+              element.name,
+              element.acronym,
+              new UUID(element.institution.id),
+            ),
+            institution: Institution.reconstruct(
+              new UUID(element.institution.id),
+              element.institution.name,
+              element.institution.acronym,
+            ),
+          };
+        }),
       };
     }, paginationParams);
   }
 
-  async findById(id: UUID): Promise<Campus | null> {
+  async findById(
+    id: UUID,
+  ): Promise<{ campus: Campus; institution: Institution } | null> {
     return this.handleNullableRequest(async () => {
       const { data } = await this.api.get<CampusResponse>(
         `/organization/campuses/${id.value}`,
       );
 
-      return Campus.reconstruct(
-        new UUID(data.id),
-        data.name,
-        data.acronym,
-        new UUID(data.institution_id),
-      );
+      return {
+        campus: Campus.reconstruct(
+          new UUID(data.id),
+          data.name,
+          data.acronym,
+          new UUID(data.institution.id),
+        ),
+        institution: Institution.reconstruct(
+          new UUID(data.institution.id),
+          data.institution.name,
+          data.institution.acronym,
+        ),
+      };
     });
   }
 
-  async save(campus: Campus): Promise<Campus> {
+  async save(
+    campus: Campus,
+  ): Promise<{ campus: Campus; institution: Institution }> {
     return this.handleRequest(async () => {
       const payload: CampusPayload = {
         name: campus.name,
@@ -77,16 +102,25 @@ class CampusRepository extends BaseRepository implements ICampusRepository {
         CampusPayload
       >("/organization/campuses", payload);
 
-      return Campus.reconstruct(
-        new UUID(data.id),
-        data.name,
-        data.acronym,
-        new UUID(data.institution_id),
-      );
+      return {
+        campus: Campus.reconstruct(
+          new UUID(data.id),
+          data.name,
+          data.acronym,
+          new UUID(data.institution.id),
+        ),
+        institution: Institution.reconstruct(
+          new UUID(data.institution.id),
+          data.institution.name,
+          data.institution.acronym,
+        ),
+      };
     });
   }
 
-  async update(campus: Campus): Promise<Campus> {
+  async update(
+    campus: Campus,
+  ): Promise<{ campus: Campus; institution: Institution }> {
     return this.handleRequest(async () => {
       const payload: CampusPayload = {
         name: campus.name,
@@ -100,12 +134,19 @@ class CampusRepository extends BaseRepository implements ICampusRepository {
         CampusPayload
       >(`/organization/campuses/${campus.id?.value}`, payload);
 
-      return Campus.reconstruct(
-        new UUID(data.id),
-        data.name,
-        data.acronym,
-        new UUID(data.institution_id),
-      );
+      return {
+        campus: Campus.reconstruct(
+          new UUID(data.id),
+          data.name,
+          data.acronym,
+          new UUID(data.institution.id),
+        ),
+        institution: Institution.reconstruct(
+          new UUID(data.institution.id),
+          data.institution.name,
+          data.institution.acronym,
+        ),
+      };
     });
   }
 

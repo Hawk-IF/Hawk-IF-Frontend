@@ -1,7 +1,19 @@
 import { z } from "zod";
 
+const matriculaRegex = /^\\d+$/;
+
 export const LoginWithSystemSchema = z.object({
-  email: z.email("Informe um email válido."),
+  identifier: z
+    .string({ message: "Informe um email ou matrícula válido." })
+    .trim()
+    .refine(
+      (value) => {
+        const isEmail = z.email().safeParse(value).success;
+        const isMatricula = matriculaRegex.test(value);
+        return isEmail || isMatricula;
+      },
+      { message: "Informe um email ou matrícula válido." },
+    ),
   password: z.string().min(1, "Informe sua senha."),
 });
 

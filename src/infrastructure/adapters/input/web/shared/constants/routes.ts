@@ -28,7 +28,7 @@ export type RouteItem = AccessControl & {
   quick_access: boolean;
 };
 
-export const ROUTES = {
+const AUTH_ROUTES = {
   LOGIN: {
     id: "auth.login",
     path: "/auth/login",
@@ -53,6 +53,9 @@ export const ROUTES = {
     breadcrumb: false,
     quick_access: false,
   },
+} as const satisfies Record<string, RouteItem>;
+
+const MAIN_ROUTES = {
   HOME: {
     id: "dashboard.home",
     path: "/",
@@ -78,7 +81,21 @@ export const ROUTES = {
     breadcrumb: true,
     quick_access: true,
   },
+  SETTINGS: {
+    id: "dashboard.settings",
+    path: "/settings",
+    allowList: "*",
+    blockList: null,
+    label: "Configurações",
+    icon: Settings,
+    parentId: null,
+    nav: true,
+    breadcrumb: true,
+    quick_access: true,
+  },
+} as const satisfies Record<string, RouteItem>;
 
+const ROOM_ROUTES = {
   LIST_ROOMS: {
     id: "dashboard.organization.list_rooms",
     path: "/organization/rooms",
@@ -98,7 +115,7 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     label: "Nova Sala",
-    description: "Cadastre uma nova sala e vincule-a a um andar e bloco",
+    description: "Cadastre uma nova sala",
     icon: DoorOpen,
     parentId: "dashboard.organization.list_rooms",
     nav: false,
@@ -111,14 +128,29 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     label: "Detalhes da Sala",
-    description: "Visualize e edite as informações e dispositivos da sala",
+    description: "Visualize as informações da sala",
     icon: DoorOpen,
     parentId: "dashboard.organization.list_rooms",
     nav: false,
     breadcrumb: true,
     quick_access: false,
   },
+  UPDATE_ROOM: {
+    id: "dashboard.organization.update_room",
+    path: "/organization/rooms/:id/edit",
+    allowList: "*",
+    blockList: null,
+    label: "Atualizar Sala",
+    description: "Edite as informações da sala",
+    icon: DoorOpen,
+    parentId: "dashboard.organization.detail_room",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+} as const satisfies Record<string, RouteItem>;
 
+const FLOOR_ROUTES = {
   LIST_FLOORS: {
     id: "dashboard.organization.list_floors",
     path: "/organization/floors",
@@ -151,14 +183,29 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     label: "Detalhes do Andar",
-    description: "Visualize e edite as informações e salas do andar",
+    description: "Visualize as informações e salas do andar",
     icon: Layers,
     parentId: "dashboard.organization.list_floors",
     nav: false,
     breadcrumb: true,
     quick_access: false,
   },
+  UPDATE_FLOOR: {
+    id: "dashboard.organization.update_floor",
+    path: "/organization/floors/:id/edit",
+    allowList: "*",
+    blockList: null,
+    label: "Atualizar Andar",
+    description: "Edite as informações do andar",
+    icon: Layers,
+    parentId: "dashboard.organization.detail_floor",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+} as const satisfies Record<string, RouteItem>;
 
+const SECTION_ROUTES = {
   LIST_SECTIONS: {
     id: "dashboard.organization.list_sections",
     path: "/organization/sections",
@@ -192,14 +239,29 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     label: "Detalhes do Bloco",
-    description: "Visualize e edite as informações, andares e salas do bloco",
+    description: "Visualize as informações, andares e salas do bloco",
     icon: Building,
     parentId: "dashboard.organization.list_sections",
     nav: false,
     breadcrumb: true,
     quick_access: false,
   },
+  UPDATE_SECTION: {
+    id: "dashboard.organization.update_section",
+    path: "/organization/sections/:id/edit",
+    allowList: "*",
+    blockList: null,
+    label: "Atualizar Bloco",
+    description: "Edite as informações do bloco",
+    icon: Building,
+    parentId: "dashboard.organization.detail_section",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+} as const satisfies Record<string, RouteItem>;
 
+const CAMPUS_ROUTES = {
   LIST_CAMPUSES: {
     id: "dashboard.organization.list_campuses",
     path: "/organization/campuses",
@@ -232,14 +294,29 @@ export const ROUTES = {
     allowList: "*",
     blockList: null,
     label: "Detalhes do Campus",
-    description: "Visualize e edite os dados estruturais e blocos do campus",
+    description: "Visualize os dados estruturais e blocos do campus",
     icon: Building2,
     parentId: "dashboard.organization.list_campuses",
     nav: false,
     breadcrumb: true,
     quick_access: false,
   },
+  UPDATE_CAMPUS: {
+    id: "dashboard.organization.update_campus",
+    path: "/organization/campuses/:id/edit",
+    allowList: "*",
+    blockList: null,
+    label: "Atualizar Campus",
+    description: "Edite os dados estruturais do campus",
+    icon: Building2,
+    parentId: "dashboard.organization.detail_campus",
+    nav: false,
+    breadcrumb: true,
+    quick_access: false,
+  },
+} as const satisfies Record<string, RouteItem>;
 
+const DEVICE_ROUTES = {
   LIST_DEVICES: {
     id: "dashboard.organization.list_devices",
     path: "/organization/devices",
@@ -280,17 +357,27 @@ export const ROUTES = {
     breadcrumb: true,
     quick_access: false,
   },
-
-  SETTINGS: {
-    id: "dashboard.settings",
-    path: "/settings",
+  UPDATE_DEVICE: {
+    id: "dashboard.organization.update_device",
+    path: "/organization/devices/:id/edit",
     allowList: "*",
     blockList: null,
-    label: "Configurações",
-    icon: Settings,
-    parentId: null,
-    nav: true,
+    label: "Atualizar Dispositivo",
+    description: "Edite as informações e configurações do dispositivo",
+    icon: Cpu,
+    parentId: "dashboard.organization.detail_device",
+    nav: false,
     breadcrumb: true,
-    quick_access: true,
+    quick_access: false,
   },
+} as const satisfies Record<string, RouteItem>;
+
+export const ROUTES = {
+  ...AUTH_ROUTES,
+  ...MAIN_ROUTES,
+  ...ROOM_ROUTES,
+  ...FLOOR_ROUTES,
+  ...SECTION_ROUTES,
+  ...CAMPUS_ROUTES,
+  ...DEVICE_ROUTES,
 } as const satisfies Record<string, RouteItem>;

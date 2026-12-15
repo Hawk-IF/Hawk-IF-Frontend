@@ -1,5 +1,6 @@
 // Entities
 import Campus from "@domain/entities/locations/CampusEntity";
+import Institution from "@domain/entities/locations/InstitutionEntity";
 
 // Shared
 import type {
@@ -11,5 +12,5 @@ export interface IGetAllCampusesUseCase {
   execute(
     params?: PaginationParams,
     institution_id?: string,
-  ): Promise<PaginatedResult<Campus>>;
+  ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>>;
 }

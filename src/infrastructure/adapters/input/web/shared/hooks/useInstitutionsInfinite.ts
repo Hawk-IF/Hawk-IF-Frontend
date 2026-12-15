@@ -5,7 +5,7 @@ const LIMIT = 20;
 
 export const useInstitutionsInfinite = () => {
   return useInfiniteQuery({
-    queryKey: ["institutions"],
+    queryKey: ["institutions", "infinite"],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       useCaseDependencies.getAllInstitutions.execute({

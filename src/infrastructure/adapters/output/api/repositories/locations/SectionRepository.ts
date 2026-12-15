@@ -2,16 +2,23 @@ import { type AxiosResponse } from "axios";
 import { type ISectionRepository } from "@application/ports/output/locations/ISectionRepositories";
 import { BaseRepository } from "../BaseRepository";
 import Section from "@/src/domain/entities/locations/SectionEntity";
+import Campus from "@/src/domain/entities/locations/CampusEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
 import type {
   PaginationParams,
   PaginatedResult,
 } from "@application/ports/shared/Pagination";
 
+type CampusResponse = {
+  id: string;
+  name: string;
+  acronym: string;
+};
+
 type SectionResponse = {
   id: string;
   name: string;
-  campus_id: string;
+  campus: CampusResponse;
 };
 
 type SectionPayload = {
@@ -22,7 +29,7 @@ type SectionPayload = {
 class SectionRepository extends BaseRepository implements ISectionRepository {
   async findAll(
     paginationParams?: PaginationParams,
-  ): Promise<PaginatedResult<Section>> {
+  ): Promise<PaginatedResult<{ section: Section; campus: Campus }>> {
     return this.handlePaginatedRequest(async ({ offset, limit }) => {
       const { data } = await this.api.get<PaginatedResult<SectionResponse>>(
         "/organization/sections",
@@ -33,32 +40,48 @@ class SectionRepository extends BaseRepository implements ISectionRepository {
 
       return {
         total: data.total,
-        data: data.data.map((element) =>
-          Section.reconstruct(
-            new UUID(element.id),
-            element.name,
-            new UUID(element.campus_id),
-          ),
-        ),
+        data: data.data.map((element) => {
+          return {
+            section: Section.reconstruct(
+              new UUID(element.id),
+              element.name,
+              new UUID(element.campus.id),
+            ),
+            campus: Campus.reconstruct(
+              new UUID(element.campus.id),
+              element.campus.name,
+              element.campus.acronym,
+            ),
+          };
+        }),
       };
     }, paginationParams);
   }
 
-  async findById(id: UUID): Promise<Section | null> {
+  async findById(
+    id: UUID,
+  ): Promise<{ section: Section; campus: Campus } | null> {
     return this.handleNullableRequest(async () => {
       const { data } = await this.api.get<SectionResponse>(
         `/organization/sections/${id.value}`,
       );
 
-      return Section.reconstruct(
-        new UUID(data.id),
-        data.name,
-        new UUID(data.campus_id),
-      );
+      return {
+        section: Section.reconstruct(
+          new UUID(data.id),
+          data.name,
+          new UUID(data.campus.id),
+        ),
+        campus: Campus.reconstruct(
+          new UUID(data.campus.id),
+          data.campus.name,
+          data.campus.acronym,
+        ),
+      };
     });
   }
 
-  async save(section: Section): Promise<Section> {
+  async save(section: Section): Promise<{ section: Section; campus: Campus }> {
     return this.handleRequest(async () => {
       const payload: SectionPayload = {
         name: section.name,
@@ -71,15 +94,24 @@ class SectionRepository extends BaseRepository implements ISectionRepository {
         SectionPayload
       >("/organization/sections", payload);
 
-      return Section.reconstruct(
-        new UUID(data.id),
-        data.name,
-        new UUID(data.campus_id),
-      );
+      return {
+        section: Section.reconstruct(
+          new UUID(data.id),
+          data.name,
+          new UUID(data.campus.id),
+        ),
+        campus: Campus.reconstruct(
+          new UUID(data.campus.id),
+          data.campus.name,
+          data.campus.acronym,
+        ),
+      };
     });
   }
 
-  async update(section: Section): Promise<Section> {
+  async update(
+    section: Section,
+  ): Promise<{ section: Section; campus: Campus }> {
     return this.handleRequest(async () => {
       const payload: SectionPayload = {
         name: section.name,
@@ -92,11 +124,18 @@ class SectionRepository extends BaseRepository implements ISectionRepository {
         SectionPayload
       >(`/organization/sections/${section.id?.value}`, payload);
 
-      return Section.reconstruct(
-        new UUID(data.id),
-        data.name,
-        new UUID(data.campus_id),
-      );
+      return {
+        section: Section.reconstruct(
+          new UUID(data.id),
+          data.name,
+          new UUID(data.campus.id),
+        ),
+        campus: Campus.reconstruct(
+          new UUID(data.campus.id),
+          data.campus.name,
+          data.campus.acronym,
+        ),
+      };
     });
   }
 

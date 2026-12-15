@@ -15,6 +15,7 @@ import Email from "@domain/valueObjects/Email";
 // Entities
 import type User from "@/src/domain/entities/access/UserEntity";
 import type Group from "@/src/domain/entities/access/GroupEntity";
+import Registration from "@/src/domain/valueObjects/Registration";
 
 class LoginWithSystemUseCase implements ILoginWithSystemUseCase {
   constructor(
@@ -22,7 +23,7 @@ class LoginWithSystemUseCase implements ILoginWithSystemUseCase {
   ) {}
 
   async execute(
-    email: string,
+    identifier: string,
     password: string,
   ): Promise<{ user: User; groups: Group[] }> {
     const validatePasswordString = requiredStringValidator.validate(
@@ -34,9 +35,11 @@ class LoginWithSystemUseCase implements ILoginWithSystemUseCase {
       throw new ValidatorException([validatePasswordString]);
     }
 
-    const valueEmail = new Email(email);
+    const value = identifier.includes("@")
+      ? new Email(identifier)
+      : new Registration(identifier);
 
-    return await this.LoginWithSystemRepository.login(valueEmail, password);
+    return await this.LoginWithSystemRepository.login(value, password);
   }
 }
 

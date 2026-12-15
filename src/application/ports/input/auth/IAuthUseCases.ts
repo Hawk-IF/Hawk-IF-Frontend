@@ -13,7 +13,7 @@ export interface IRegisterUseCase {
 
 export interface ILoginWithSystemUseCase {
   execute(
-    email: string,
+    identifier: string,
     password: string,
   ): Promise<{ user: User; groups: Group[] }>;
 }

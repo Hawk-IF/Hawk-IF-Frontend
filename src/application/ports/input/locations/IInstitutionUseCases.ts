@@ -1,5 +1,5 @@
 // Entities
-import InstitutionEntity from "@domain/entities/locations/InstitutionEntity";
+import Institution from "@domain/entities/locations/InstitutionEntity";
 
 // Shared
 import type {
@@ -8,7 +8,5 @@ import type {
 } from "@application/ports/shared/Pagination";
 
 export interface IGetAllInstitutionsUseCase {
-  execute(
-    params?: PaginationParams,
-  ): Promise<PaginatedResult<InstitutionEntity>>;
+  execute(params?: PaginationParams): Promise<PaginatedResult<Institution>>;
 }

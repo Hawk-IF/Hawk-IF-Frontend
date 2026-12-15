@@ -7,6 +7,10 @@ import Section from "@/src/domain/entities/locations/SectionEntity";
 import UUID from "@/src/domain/valueObjects/UUID";
 import { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
 import { RoomsTypes } from "@/src/domain/entities/enums/RoomsTypes";
+import { RoomsStatusEnumMapper } from "@api/mappers/RoomsStatusEnumMapper";
+import { RoomsTypesEnumMapper } from "@api/mappers/RoomsTypesEnumMapper";
+import listToParamsDict from "@api/utils/listToParamsDict";
+
 import type {
   PaginationParams,
   PaginatedResult,
@@ -23,15 +27,18 @@ type FloorResponse = {
   section: SectionResponse;
 };
 
-type RoomResponse = {
+type PartialRoomResponse = {
   id: string;
   name: string;
-  description: string | null;
   floor: FloorResponse;
   number: number;
   status: RoomsStatus;
   type: RoomsTypes;
   capacity: number | null;
+};
+
+type RoomResponse = PartialRoomResponse & {
+  description: string | null;
 };
 
 type RoomPayload = {
@@ -47,12 +54,39 @@ type RoomPayload = {
 class RoomRepository extends BaseRepository implements IRoomRepository {
   async findAll(
     paginationParams?: PaginationParams,
+    name?: string,
+    status?: RoomsStatus[],
+    floors?: Floor[],
+    sections?: Section[],
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>> {
     return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<RoomResponse>>(
-        "/organization/rooms",
+      const { data } = await this.api.get<PaginatedResult<PartialRoomResponse>>(
+        "/rooms",
         {
-          params: { offset, limit },
+          params: {
+            offset,
+            limit,
+            name: name?.trim() || undefined,
+            ...listToParamsDict(
+              status?.map(
+                (item) =>
+                  item.charAt(0).toUpperCase() + item.slice(1).toLowerCase(),
+              ),
+              "status",
+            ),
+            ...listToParamsDict(
+              floors?.flatMap((element) =>
+                element?.id?.value ? [element.id.value] : [],
+              ),
+              "floors",
+            ),
+            ...listToParamsDict(
+              sections?.flatMap((element) =>
+                element?.id?.value ? [element.id.value] : [],
+              ),
+              "sections",
+            ),
+          },
         },
       );
 
@@ -63,11 +97,11 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
             room: Room.reconstruct(
               new UUID(element.id),
               element.name,
-              element.description,
+              undefined,
               new UUID(element.floor.id),
               element.number,
-              element.status,
-              element.type,
+              RoomsStatusEnumMapper.map(element.status)!,
+              RoomsTypesEnumMapper.map(element.type)!,
               element.capacity,
             ),
             floor: Floor.reconstruct(
@@ -83,38 +117,6 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
         }),
       };
     }, paginationParams);
-  }
-
-  async findById(
-    id: UUID,
-  ): Promise<{ room: Room; floor: Floor; section: Section } | null> {
-    return this.handleNullableRequest(async () => {
-      const { data } = await this.api.get<RoomResponse>(
-        `/organization/rooms/${id.value}`,
-      );
-
-      return {
-        room: Room.reconstruct(
-          new UUID(data.id),
-          data.name,
-          data.description,
-          new UUID(data.floor.id),
-          data.number,
-          data.status,
-          data.type,
-          data.capacity,
-        ),
-        floor: Floor.reconstruct(
-          new UUID(data.floor.id),
-          data.floor.number,
-          new UUID(data.floor.section.id),
-        ),
-        section: Section.reconstruct(
-          new UUID(data.floor.section.id),
-          data.floor.section.name,
-        ),
-      };
-    });
   }
 
   async save(
@@ -135,7 +137,7 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
         RoomResponse,
         AxiosResponse<RoomResponse>,
         RoomPayload
-      >("/organization/rooms", payload);
+      >("/rooms", payload);
 
       return {
         room: Room.reconstruct(
@@ -144,8 +146,8 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
           data.description,
           new UUID(data.floor.id),
           data.number,
-          data.status,
-          data.type,
+          RoomsStatusEnumMapper.map(data.status)!,
+          RoomsTypesEnumMapper.map(data.type)!,
           data.capacity,
         ),
         floor: Floor.reconstruct(
@@ -179,7 +181,7 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
         RoomResponse,
         AxiosResponse<RoomResponse>,
         RoomPayload
-      >(`/organization/rooms/${room.id?.value}`, payload);
+      >(`/rooms/${room.id?.value}`, payload);
 
       return {
         room: Room.reconstruct(
@@ -188,8 +190,8 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
           data.description,
           new UUID(data.floor.id),
           data.number,
-          data.status,
-          data.type,
+          RoomsStatusEnumMapper.map(data.status)!,
+          RoomsTypesEnumMapper.map(data.type)!,
           data.capacity,
         ),
         floor: Floor.reconstruct(
@@ -207,7 +209,7 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
 
   async delete(id: UUID): Promise<void> {
     return this.handleRequest(async () => {
-      await this.api.delete(`/organization/rooms/${id.value}`);
+      await this.api.delete(`/rooms/${id.value}`);
     });
   }
 }

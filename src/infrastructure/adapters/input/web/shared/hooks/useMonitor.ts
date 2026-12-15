@@ -4,12 +4,8 @@ import type {
   SseDisconnect,
 } from "@/src/application/ports/shared/Sse";
 
-type SseMonitorUseCase<TData, TParams = void> = {
-  execute(
-    paramsOrCallbacks: TParams extends void
-      ? SseCallbacks<TData>
-      : TParams & SseCallbacks<TData>,
-  ): SseDisconnect;
+type SseMonitorUseCase<TData, TParams extends readonly unknown[] = []> = {
+  execute(callbacks: SseCallbacks<TData>, ...params: TParams): SseDisconnect;
 };
 
 type UseMonitorOptions<TData> = {
@@ -17,9 +13,9 @@ type UseMonitorOptions<TData> = {
   enabled?: boolean;
 };
 
-export const useMonitor = <TData, TParams = void>(
+export const useMonitor = <TData, TParams extends readonly unknown[] = []>(
   useCase: SseMonitorUseCase<TData, TParams>,
-  params?: TParams,
+  params: TParams,
   options?: UseMonitorOptions<TData>,
 ) => {
   const { initialData = null, enabled = true } = options ?? {};
@@ -28,32 +24,27 @@ export const useMonitor = <TData, TParams = void>(
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (!enabled) {
-      return;
-    }
+    if (!enabled) return;
 
-    const payload = {
-      ...(params as object),
-      onMessage: (message: TData) => {
+    const callbacks: SseCallbacks<TData> = {
+      onMessage: (message) => {
         setError(null);
         setData(message);
       },
-      onError: (err: Error) => {
+      onError: (err) => {
         setError(err);
         setData(null);
       },
-    } as TParams extends void
-      ? SseCallbacks<TData>
-      : TParams & SseCallbacks<TData>;
-
-    const disconnect = useCase.execute(payload);
-
-    return () => {
-      disconnect();
     };
+
+    const disconnect = useCase.execute(callbacks, ...params);
+
+    return disconnect;
   }, [useCase, enabled, params]);
 
-  const isConnected = enabled && !error;
-
-  return { data, error, isConnected };
+  return {
+    data,
+    error,
+    isConnected: enabled && !error,
+  };
 };

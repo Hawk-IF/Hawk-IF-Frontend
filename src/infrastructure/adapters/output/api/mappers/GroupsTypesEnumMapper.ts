@@ -1,4 +1,5 @@
-import { GroupsTypes } from "@/src/domain/entities/enums/GroupsTypes";
+import { GroupsTypes } from "@domain/entities/enums/GroupsTypes";
+import { EnumMapper } from "./EnumMapper";
 
 const API_TO_GROUP_TYPE_MAP: Record<string, GroupsTypes> = {
   // INSTITUTION_COORDINATOR
@@ -32,20 +33,12 @@ const API_TO_GROUP_TYPE_MAP: Record<string, GroupsTypes> = {
 
 export class GroupsTypesEnumMapper {
   static map(value: unknown): GroupsTypes | null {
-    if (value === null || value === undefined) {
-      return null;
-    }
-
-    const normalizedKey = String(value).trim().toLowerCase();
-
-    return API_TO_GROUP_TYPE_MAP[normalizedKey] ?? null;
+    return EnumMapper.map(value, API_TO_GROUP_TYPE_MAP);
   }
 
   static mapList(values: unknown[]): GroupsTypes[] {
-    const mapped = values
-      .map((val) => this.map(val))
-      .filter((groupType): groupType is GroupsTypes => groupType !== null);
-
-    return mapped.length > 0 ? mapped : [GroupsTypes.VISITOR];
+    return EnumMapper.mapList(values, (value) => this.map(value), [
+      GroupsTypes.VISITOR,
+    ]);
   }
 }

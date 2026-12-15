@@ -9,17 +9,25 @@ import { Eye, EyeOff, CircleAlert } from "lucide-react";
 import { Input } from "@web/shared/components/ui/input";
 import { Field, FieldError, FieldLabel } from "@web/shared/components/ui/field";
 
-type TextFieldProps<T extends FieldValues> = {
-  control: Control<T>;
-  name: FieldPath<T>;
-  label: string;
+type TextFieldProps<
+  TInput extends FieldValues,
+  TContext = unknown,
+  TOutput extends FieldValues = TInput,
+> = {
+  control: Control<TInput, TContext, TOutput>;
+  name: FieldPath<TInput>;
+  label?: string;
   placeholder: string;
   icon?: LucideIcon;
   type?: "text" | "email" | "password";
   autoComplete?: string;
 };
 
-export default function FormField<T extends FieldValues>({
+export default function FormField<
+  TInput extends FieldValues,
+  TContext = unknown,
+  TOutput extends FieldValues = TInput,
+>({
   control,
   name,
   label,
@@ -27,7 +35,7 @@ export default function FormField<T extends FieldValues>({
   icon: Icon,
   type = "text",
   autoComplete,
-}: TextFieldProps<T>) {
+}: TextFieldProps<TInput, TContext, TOutput>) {
   const id = useId();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -40,9 +48,11 @@ export default function FormField<T extends FieldValues>({
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={id} className="text-slate-700">
-            {label}
-          </FieldLabel>
+          {label && (
+            <FieldLabel htmlFor={id} className="text-slate-700">
+              {label}
+            </FieldLabel>
+          )}
 
           <div className="relative">
             {Icon && (
@@ -62,7 +72,7 @@ export default function FormField<T extends FieldValues>({
               className={`
                                 h-12 rounded-lg
                                 border-slate-200 bg-white
-                                ${Icon && "pl-12"} md:text-base text-sm shadow-sm
+                                ${Icon && "pl-12"} text-sm shadow-sm
                                 transition-all
                                 placeholder:text-slate-500
                                 ${isPassword ? "pr-12" : ""}

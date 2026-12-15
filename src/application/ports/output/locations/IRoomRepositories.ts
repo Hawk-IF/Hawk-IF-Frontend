@@ -16,19 +16,33 @@ import type {
 // Value Objects
 import UUID from "@domain/valueObjects/UUID";
 
+// Enums
+import type { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
+
 export interface IRoomRepository {
   findAll(
     params?: PaginationParams,
+    name?: string,
+    status?: RoomsStatus[],
+    floors?: Floor[],
+    sections?: Section[],
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>>;
-  findById(
-    id: UUID,
-  ): Promise<{ room: Room; floor: Floor; section: Section } | null>;
+
   save(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
   update(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
   delete(id: UUID): Promise<void>;
 }
 
 export interface ISseRoomRepository {
+  findById(
+    callbacks: SseCallbacks<{
+      room: Room;
+      floor: Floor;
+      section: Section;
+    } | null>,
+    id: UUID,
+  ): SseDisconnect;
+
   quantityByStatus(
     callbacks: SseCallbacks<{
       Free: number;

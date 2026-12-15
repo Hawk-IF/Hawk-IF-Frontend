@@ -7,6 +7,7 @@ import ErrorAlert from "@web/shared/components/ErrorAlert";
 export default function StatusRoomsOverview() {
   const { data, error, isConnected } = useMonitor(
     useCaseDependencies.monitorRoomQuantityStatus,
+    [],
   );
 
   const freeRooms = data?.Free ?? 0;

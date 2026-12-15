@@ -3,6 +3,7 @@ import BaseValueObject from "@domain/valueObjects/BaseValueObject";
 import ValueObjectException from "@domain/exceptions/ValueObjectException";
 import UUID from "@domain/valueObjects/UUID";
 import Email from "@domain/valueObjects/Email";
+import Registration from "@domain/valueObjects/Registration";
 
 class FakeValueObject extends BaseValueObject<string> {
     protected _brand: string = "FakeValueObject";
@@ -50,6 +51,12 @@ const valueObjectsClass: TValueObjectClass[] = [
         validValue: "test@gmail.com",
         invalidValue: "testgmail.com",
         textException: "O valor 'testgmail.com' não é um Email válido."
+    },
+    {
+        valueObject: Registration,
+        validValue: "20241094010011",
+        invalidValue: "202A1094010011",
+        textException: "O valor '202A1094010011' não é um Registration válido."
     },
 ]
 

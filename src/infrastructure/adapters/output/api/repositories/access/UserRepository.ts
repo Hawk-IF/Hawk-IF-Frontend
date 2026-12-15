@@ -10,6 +10,7 @@ import type {
 } from "../DTOs/AuthDetails";
 import UUID from "@/src/domain/valueObjects/UUID";
 import Email from "@/src/domain/valueObjects/Email";
+import Registration from "@/src/domain/valueObjects/Registration";
 import { GroupsTypesEnumMapper } from "@api/mappers/GroupsTypesEnumMapper";
 
 class UserRepository extends BaseRepository implements IUserRepository {
@@ -27,7 +28,7 @@ class UserRepository extends BaseRepository implements IUserRepository {
           new UUID(data.id),
           data.name,
           data.photo_url,
-          data.registration,
+          data.registration ? new Registration(data.registration) : null,
           new Email(data.email),
         ),
         groups: GroupsTypesEnumMapper.mapList(

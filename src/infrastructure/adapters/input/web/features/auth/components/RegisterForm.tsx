@@ -83,14 +83,17 @@ export default function RegisterForm() {
   const campusOptions = useMemo(() => {
     return (
       campusesQuery.data?.pages.flatMap((page) =>
-        page.data.flatMap((campus) => {
-          const name = campus.name;
-          if (!name) return [];
+        page.data.flatMap((element) => {
+          const campus = element.campus;
 
-          const value = campus.id?.value;
-          if (!value) return [];
+          if (!campus?.id?.value || !campus.name) return [];
 
-          return [{ label: name, value }];
+          return [
+            {
+              label: campus.name,
+              value: campus.id.value,
+            },
+          ];
         }),
       ) ?? []
     );

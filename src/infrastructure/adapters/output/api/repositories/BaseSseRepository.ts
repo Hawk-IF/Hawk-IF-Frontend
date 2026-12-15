@@ -11,9 +11,10 @@ export abstract class BaseSseRepository {
     protected readonly exceptionMapper: ExceptionMapperFactory,
   ) {}
 
-  protected handleConnection<TDto>(
+  protected handleConnection<TDto, TData>(
     url: string,
-    callbacks: SseCallbacks<TDto>,
+    callbacks: SseCallbacks<TData>,
+    mapper: (dto: TDto) => TData,
   ): SseDisconnect {
     return this.sseClient.connect<TDto>(
       url,
@@ -21,7 +22,9 @@ export abstract class BaseSseRepository {
         method: "GET",
       },
       {
-        onMessage: callbacks.onMessage,
+        onMessage: (data) => {
+          callbacks.onMessage(mapper(data));
+        },
         onError: (error) => {
           callbacks.onError(this.exceptionMapper.create(error));
         },

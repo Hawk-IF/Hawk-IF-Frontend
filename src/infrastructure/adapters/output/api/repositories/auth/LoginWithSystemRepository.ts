@@ -3,6 +3,7 @@ import { BaseRepository } from "../BaseRepository";
 import User from "@/src/domain/entities/access/UserEntity";
 import { type UserSimpleDetailsAuthDTO } from "../DTOs/AuthDetails";
 import Email from "@/src/domain/valueObjects/Email";
+import Registration from "@/src/domain/valueObjects/Registration";
 import Group from "@/src/domain/entities/access/GroupEntity";
 import { GroupsTypesEnumMapper } from "@api/mappers/GroupsTypesEnumMapper";
 
@@ -11,14 +12,14 @@ class LoginWithSystemRepository
   implements ILoginWithSystemRepository
 {
   login(
-    email: Email,
+    identifier: Email | Registration,
     password: string,
   ): Promise<{ user: User; groups: Group[] }> {
     return this.handleRequest(async () => {
       const { data } = await this.api.post<UserSimpleDetailsAuthDTO>(
-        "/token/login",
+        "/token/access",
         {
-          email: email.value,
+          identify: identifier.value,
           password: password,
         },
       );

@@ -19,6 +19,7 @@ class Device extends BaseEntity {
   private _ip?: string;
   private _mask?: string;
   private _room_id?: UUID | null;
+  private _campus_id?: UUID;
   private _type?: DevicesTypes;
 
   public static create<T extends Device>(
@@ -27,6 +28,7 @@ class Device extends BaseEntity {
     ip: string,
     mask: string,
     room_id: UUID | null,
+    campus_id: UUID,
     type: DevicesTypes,
     created_by: UUID | null,
     updated_by: UUID | null,
@@ -45,6 +47,7 @@ class Device extends BaseEntity {
     instance.ip = ip;
     instance.mask = mask;
     instance.room_id = room_id;
+    instance.campus_id = campus_id;
     instance.type = type;
 
     return instance;
@@ -57,6 +60,7 @@ class Device extends BaseEntity {
     ip?: string,
     mask?: string,
     room_id?: UUID | null,
+    campus_id?: UUID,
     type?: DevicesTypes,
     created_at?: Date,
     updated_at?: Date,
@@ -75,6 +79,7 @@ class Device extends BaseEntity {
     instance._ip = ip;
     instance._mask = mask;
     instance._room_id = room_id;
+    instance._campus_id = campus_id;
     instance._type = type;
 
     return instance;
@@ -144,6 +149,27 @@ class Device extends BaseEntity {
       throw new ValidatorException([notUndefinedValidate]);
 
     this._room_id = new_room_id;
+  }
+
+  get campus_id(): UUID | undefined {
+    return this._campus_id;
+  }
+
+  private set campus_id(new_campus_id: UUID) {
+    const notUndefinedValidate = notUndefinedValidator.validate(
+      "campus_id",
+      new_campus_id,
+    );
+    if (notUndefinedValidate)
+      throw new ValidatorException([notUndefinedValidate]);
+
+    const notNullValidate = notNullValidator.validate(
+      "campus_id",
+      new_campus_id,
+    );
+    if (notNullValidate) throw new ValidatorException([notNullValidate]);
+
+    this._campus_id = new_campus_id;
   }
 
   get type(): DevicesTypes | undefined {

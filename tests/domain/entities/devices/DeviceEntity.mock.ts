@@ -8,6 +8,7 @@ type DeviceDataProps = BaseDataProps & {
     ip: string;
     mask: string;
     room_id: UUID | null;
+    campus_id: UUID;
     type: DevicesTypes;
 };
 
@@ -22,6 +23,7 @@ export function makeDeviceData(
         ip: "192.168.0.100",
         mask: "255.255.255.0",
         room_id: new UUID("f47ac10b-58cc-4372-a567-0e02b2c3d479"),
+        campus_id: new UUID("327ac09b-58cc-4372-a567-0e02b2c3d479"),
         type: DevicesTypes.SENSORS,
         created_at: baseData.created_at,
         updated_at: baseData.updated_at,

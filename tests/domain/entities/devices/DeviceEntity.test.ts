@@ -199,6 +199,38 @@ describe("Device", () => {
         });
     });
 
+    describe("campus_id", () => {
+        test("deve definir campus_id durante a criação da entidade", () => {
+            const campus_id = new UUID("327ac09b-58cc-4372-a567-0e02b2c3d479")
+
+            const device = Device.create(
+                ...makeDeviceCreateArgs({ campus_id })
+            );
+
+            expect(device.campus_id).toBe(campus_id);
+        });
+
+        test("deve lançar ValidatorException quando campus_id for undefined", () => {
+            expect(() => {
+                Device.create(...makeDeviceCreateArgs({
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    campus_id: undefined as unknown as any
+                }));
+            }).toThrow(ValidatorException);
+        });
+
+        test("deve lançar ValidatorException quando campus_id for null", () => {
+            expect(() => {
+                Device.create(
+                    ...makeDeviceCreateArgs({
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        campus_id: null as unknown as any,
+                    })
+                );
+            }).toThrow(ValidatorException);
+        });
+    });
+
     describe("type", () => {
         test("deve definir type durante a criação da entidade", () => {
             const type = DevicesTypes.SENSORS;

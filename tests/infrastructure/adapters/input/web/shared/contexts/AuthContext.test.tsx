@@ -191,7 +191,7 @@ describe("AuthContext", () => {
             name: "loginWithSystem",
             trigger: (auth) =>
                 auth.loginWithSystem.mutateAsync({
-                    email: "user@email.com",
+                    identifier: "user@email.com",
                     password: "SenhaForte@123",
                 }),
             expectedArgs: ["user@email.com", "SenhaForte@123"],
@@ -276,7 +276,7 @@ describe("AuthContext", () => {
         await act(async () => {
             await expect(
                 result.current.loginWithSystem.mutateAsync({
-                    email: "user@email.com",
+                    identifier: "user@email.com",
                     password: "wrong",
                 })
             ).rejects.toThrow("Credenciais inválidas");

@@ -13,26 +13,31 @@ import OrganizationPage from "@web/pages/dashboard/OrganizationPage";
 import ListDevicesPage from "@web/pages/dashboard/devices/ListDevicesPage";
 import CreateDevicePage from "@web/pages/dashboard/devices/CreateDevicePage";
 import DetailDevicePage from "@web/pages/dashboard/devices/DetailDevicePage";
+import UpdateDevicePage from "@web/pages/dashboard/devices/UpdateDevicePage";
 
 // Rooms
 import ListRoomsPage from "@web/pages/dashboard/rooms/ListRoomsPage";
 import CreateRoomPage from "@web/pages/dashboard/rooms/CreateRoomPage";
 import DetailRoomPage from "@web/pages/dashboard/rooms/DetailRoomPage";
+import UpdateRoomPage from "@web/pages/dashboard/rooms/UpdateRoomPage";
 
 // Floors
 import ListFloorsPage from "@web/pages/dashboard/floors/ListFloorsPage";
 import CreateFloorPage from "@web/pages/dashboard/floors/CreateFloorPage";
 import DetailFloorPage from "@web/pages/dashboard/floors/DetailFloorPage";
+import UpdateFloorPage from "@web/pages/dashboard/floors/UpdateFloorPage";
 
 // Sections
 import ListSectionsPage from "@web/pages/dashboard/sections/ListSectionsPage";
 import CreateSectionPage from "@web/pages/dashboard/sections/CreateSectionPage";
 import DetailSectionPage from "@web/pages/dashboard/sections/DetailSectionPage";
+import UpdateSectionPage from "@web/pages/dashboard/sections/UpdateSectionPage";
 
 // Campuses
 import ListCampusesPage from "@web/pages/dashboard/campuses/ListCampusesPage";
 import CreateCampusPage from "@web/pages/dashboard/campuses/CreateCampusPage";
 import DetailCampusPage from "@web/pages/dashboard/campuses/DetailCampusPage";
+import UpdateCampusPage from "@web/pages/dashboard/campuses/UpdateCampusPage";
 
 // Hooks
 import { useRoutes } from "@web/shared/contexts/RoutesContext";
@@ -50,6 +55,7 @@ const DashboardRoutes = () => {
             path={routes.ORGANIZATION.path}
             element={<OrganizationPage />}
           />
+
           <Route
             path={routes.LIST_DEVICES.path}
             element={<ListDevicesPage />}
@@ -62,10 +68,15 @@ const DashboardRoutes = () => {
             path={routes.DETAIL_DEVICE.path}
             element={<DetailDevicePage />}
           />
+          <Route
+            path={routes.UPDATE_DEVICE.path}
+            element={<UpdateDevicePage />}
+          />
 
           <Route path={routes.LIST_ROOMS.path} element={<ListRoomsPage />} />
           <Route path={routes.CREATE_ROOM.path} element={<CreateRoomPage />} />
           <Route path={routes.DETAIL_ROOM.path} element={<DetailRoomPage />} />
+          <Route path={routes.UPDATE_ROOM.path} element={<UpdateRoomPage />} />
 
           <Route path={routes.LIST_FLOORS.path} element={<ListFloorsPage />} />
           <Route
@@ -75,6 +86,10 @@ const DashboardRoutes = () => {
           <Route
             path={routes.DETAIL_FLOOR.path}
             element={<DetailFloorPage />}
+          />
+          <Route
+            path={routes.UPDATE_FLOOR.path}
+            element={<UpdateFloorPage />}
           />
 
           <Route
@@ -89,6 +104,10 @@ const DashboardRoutes = () => {
             path={routes.DETAIL_SECTION.path}
             element={<DetailSectionPage />}
           />
+          <Route
+            path={routes.UPDATE_SECTION.path}
+            element={<UpdateSectionPage />}
+          />
 
           <Route
             path={routes.LIST_CAMPUSES.path}
@@ -101,6 +120,10 @@ const DashboardRoutes = () => {
           <Route
             path={routes.DETAIL_CAMPUS.path}
             element={<DetailCampusPage />}
+          />
+          <Route
+            path={routes.UPDATE_CAMPUS.path}
+            element={<UpdateCampusPage />}
           />
         </Route>
       </Route>

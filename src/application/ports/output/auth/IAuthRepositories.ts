@@ -1,5 +1,6 @@
 // Value Objects
 import type Email from "@domain/valueObjects/Email";
+import type Registration from "@/src/domain/valueObjects/Registration";
 import type UUID from "@/src/domain/valueObjects/UUID";
 
 // Entities
@@ -29,7 +30,7 @@ export interface ILogoutRepository {
 
 export interface ILoginWithSystemRepository {
   login(
-    email: Email,
+    identifier: Email | Registration,
     password: string,
   ): Promise<{ user: User; groups: Group[] }>;
 }

@@ -5,7 +5,7 @@ import type {
 } from "@application/ports/shared/Sse";
 import type { IMonitorRoomQuantityStatusUseCase } from "@application/ports/input/locations/IRoomUseCases";
 
-export class MonitorRoomQuantityStatusUseCase implements IMonitorRoomQuantityStatusUseCase {
+export default class MonitorRoomQuantityStatusUseCase implements IMonitorRoomQuantityStatusUseCase {
   constructor(private readonly repository: ISseRoomRepository) {}
 
   execute(

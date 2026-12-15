@@ -10,6 +10,7 @@ import Campus from "@/src/domain/entities/locations/CampusEntity";
 import Institution from "@/src/domain/entities/locations/InstitutionEntity";
 import UUID from "@domain/valueObjects/UUID";
 import Email from "@domain/valueObjects/Email";
+import Registration from "@/src/domain/valueObjects/Registration";
 
 describe("UserRepository", () => {
     let repository: UserRepository;
@@ -21,24 +22,18 @@ describe("UserRepository", () => {
         photo_url: "https://example.com/photo.png",
         registration: "202600001",
         email: "teste@email.com",
-        groups: [
-            { name: "Coordenador" },
-            { name: "Visitante" },
-        ],
+        groups: [{ name: "Coordenador" }, { name: "Visitante" }],
         campus: {
             name: "Campus Teste",
             acronym: "CT",
             institution: {
                 name: "Institution Teste",
                 acronym: "IT",
-            }
-        }
+            },
+        },
     };
 
-    const mockGroupsResponse = [
-        { name: "Coordenador" },
-        { name: "Visitante" },
-    ];
+    const mockGroupsResponse = [{ name: "Coordenador" }, { name: "Visitante" }];
 
     beforeEach(() => {
         api = {
@@ -47,7 +42,7 @@ describe("UserRepository", () => {
 
         repository = new UserRepository(
             api as AxiosInstance,
-            exceptionMapperFactory
+            exceptionMapperFactory,
         );
     });
 
@@ -62,23 +57,40 @@ describe("UserRepository", () => {
         expect(api.get).toHaveBeenCalledWith("/account/me");
 
         expect(result.user).toBeInstanceOf(User);
+        expect(result.groups).toHaveLength(2);
         expect(result.groups.every((group) => group instanceof Group)).toBe(true);
-        expect(result.campus).toBeInstanceOf(Campus)
-        expect(result.institution).toBeInstanceOf(Institution)
+        expect(result.campus).toBeInstanceOf(Campus);
+        expect(result.institution).toBeInstanceOf(Institution);
 
-        expect(result.user.id).toEqual(
-            new UUID(mockUserResponse.id)
-        );
+        expect(result.user.id).toEqual(new UUID(mockUserResponse.id));
         expect(result.user.name).toBe(mockUserResponse.name);
-        expect(result.user.email).toEqual(
-            new Email(mockUserResponse.email)
+        expect(result.user.email).toEqual(new Email(mockUserResponse.email));
+        expect(result.user.photo_url).toBe(mockUserResponse.photo_url);
+        expect(result.user.registration).toEqual(
+            new Registration(mockUserResponse.registration),
         );
-        expect(result.user.photo_url).toBe(mockUserResponse.photo_url)
-        expect(result.user.registration).toBe(mockUserResponse.registration)
-    
-        
+
         expect(result.campus.name).toBe(mockUserResponse.campus.name);
-        expect(result.institution.name).toBe(mockUserResponse.campus.institution.name);
+        expect(result.campus.acronym).toBe(mockUserResponse.campus.acronym);
+        expect(result.institution.name).toBe(
+            mockUserResponse.campus.institution.name,
+        );
+        expect(result.institution.acronym).toBe(
+            mockUserResponse.campus.institution.acronym,
+        );
+    });
+
+    test("deve reconstruir registration como null quando não informado", async () => {
+        vi.mocked(api.get).mockResolvedValueOnce({
+            data: {
+                ...mockUserResponse,
+                registration: null,
+            },
+        });
+
+        const result = await repository.me();
+
+        expect(result.user.registration).toBeNull();
     });
 
     test("deve buscar os grupos do usuário autenticado e reconstruir suas entidades", async () => {
@@ -91,6 +103,7 @@ describe("UserRepository", () => {
         expect(api.get).toHaveBeenCalledOnce();
         expect(api.get).toHaveBeenCalledWith("/account/me/groups");
 
+        expect(result).toHaveLength(2);
         expect(result.every((group) => group instanceof Group)).toBe(true);
     });
 });

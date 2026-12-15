@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 
-import { MonitorRoomQuantityStatusUseCase } from "@application/usecases/locations/MonitorRoomQuantityStatusUseCase";
+import MonitorRoomQuantityStatusUseCase from "@application/usecases/locations/MonitorRoomQuantityStatusUseCase";
 import type { ISseRoomRepository } from "@application/ports/output/locations/IRoomRepositories";
 import type { SseCallbacks } from "@application/ports/shared/Sse";
 
@@ -23,10 +23,13 @@ describe("MonitorRoomQuantityStatusUseCase", () => {
             quantityByStatus: vi.fn().mockReturnValue(disconnect),
         };
 
-        const useCase = new MonitorRoomQuantityStatusUseCase(repository);
+        const useCase = new MonitorRoomQuantityStatusUseCase(
+            repository as ISseRoomRepository,
+        );
 
         const result = useCase.execute(callbacks);
 
+        expect(repository.quantityByStatus).toHaveBeenCalledOnce();
         expect(repository.quantityByStatus).toHaveBeenCalledWith(callbacks);
         expect(result).toBe(disconnect);
     });
@@ -38,7 +41,9 @@ describe("MonitorRoomQuantityStatusUseCase", () => {
             quantityByStatus: vi.fn().mockReturnValue(disconnect),
         };
 
-        const useCase = new MonitorRoomQuantityStatusUseCase(repository);
+        const useCase = new MonitorRoomQuantityStatusUseCase(
+            repository as ISseRoomRepository,
+        );
 
         expect(useCase.execute(callbacks)).toBe(disconnect);
     });

@@ -37,7 +37,7 @@ type AuthContextValueType = {
   loginWithSystem: UseMutationResult<
     { user: User; groups: Group[] },
     Error,
-    { email: string; password: string }
+    { identifier: string; password: string }
   >;
   refreshToken: UseMutationResult<void, Error, void>;
   verifyToken: UseQueryResult<boolean, Error>;
@@ -98,8 +98,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   });
 
   const loginWithSystem = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) =>
-      useCaseDependencies.loginWithSystem.execute(email, password),
+    mutationFn: ({
+      identifier,
+      password,
+    }: {
+      identifier: string;
+      password: string;
+    }) => useCaseDependencies.loginWithSystem.execute(identifier, password),
     onSuccess: handleAuthenticated,
   });
 

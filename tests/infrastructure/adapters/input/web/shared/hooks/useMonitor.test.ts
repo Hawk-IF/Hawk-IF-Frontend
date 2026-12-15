@@ -2,16 +2,25 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 
 import { useMonitor } from "@web/shared/hooks/useMonitor";
-import type { SseCallbacks, SseDisconnect } from "@/src/application/ports/shared/Sse";
+import type {
+  SseCallbacks,
+  SseDisconnect,
+} from "@/src/application/ports/shared/Sse";
 
 type TestData = {
   quantity: number;
 };
 
+type TestParams = [roomId: string, active: boolean];
+
 describe("useMonitor", () => {
   let callbacks: SseCallbacks<TestData> | undefined;
   let disconnect: SseDisconnect;
-  let execute: (callbacks: SseCallbacks<TestData>) => SseDisconnect;
+  let execute: ReturnType<
+    typeof vi.fn<
+      (callbacks: SseCallbacks<TestData>, ...params: unknown[]) => SseDisconnect
+    >
+  >;
 
   const mockData: TestData = { quantity: 10 };
 
@@ -29,7 +38,7 @@ describe("useMonitor", () => {
     const useCase = { execute };
 
     const { result } = renderHook(() =>
-      useMonitor<TestData>(useCase, undefined, {
+      useMonitor<TestData>(useCase, [], {
         initialData: mockData,
       }),
     );
@@ -38,14 +47,27 @@ describe("useMonitor", () => {
     expect(result.current.error).toBeNull();
     expect(result.current.isConnected).toBe(true);
     expect(execute).toHaveBeenCalledOnce();
+    expect(execute).toHaveBeenCalledWith(expect.any(Object));
+  });
+
+  test("deve encaminhar params para useCase.execute", () => {
+    const useCase = { execute };
+    const params: TestParams = ["room-123", true];
+
+    renderHook(() => useMonitor<TestData, TestParams>(useCase, params));
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute).toHaveBeenCalledWith(
+      expect.any(Object),
+      "room-123",
+      true,
+    );
   });
 
   test("deve atualizar os dados ao receber uma mensagem", () => {
     const useCase = { execute };
 
-    const { result } = renderHook(() =>
-      useMonitor<TestData>(useCase),
-    );
+    const { result } = renderHook(() => useMonitor<TestData>(useCase, []));
 
     act(() => {
       callbacks?.onMessage(mockData);
@@ -61,7 +83,7 @@ describe("useMonitor", () => {
     const error = new Error("Falha na conexão");
 
     const { result } = renderHook(() =>
-      useMonitor<TestData>(useCase, undefined, {
+      useMonitor<TestData>(useCase, [], {
         initialData: mockData,
       }),
     );
@@ -79,9 +101,7 @@ describe("useMonitor", () => {
     const useCase = { execute };
     const error = new Error("Falha na conexão");
 
-    const { result } = renderHook(() =>
-      useMonitor<TestData>(useCase),
-    );
+    const { result } = renderHook(() => useMonitor<TestData>(useCase, []));
 
     act(() => {
       callbacks?.onError(error);
@@ -100,7 +120,7 @@ describe("useMonitor", () => {
     const useCase = { execute };
 
     const { result } = renderHook(() =>
-      useMonitor<TestData>(useCase, undefined, {
+      useMonitor<TestData>(useCase, [], {
         enabled: false,
       }),
     );
@@ -113,13 +133,31 @@ describe("useMonitor", () => {
   test("deve desconectar ao desmontar o hook", () => {
     const useCase = { execute };
 
-    const { unmount } = renderHook(() =>
-      useMonitor<TestData>(useCase),
-    );
+    const { unmount } = renderHook(() => useMonitor<TestData>(useCase, []));
 
     expect(execute).toHaveBeenCalledOnce();
 
     unmount();
+
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+
+  test("deve desconectar e reconectar quando enabled mudar de false para true", () => {
+    const useCase = { execute };
+
+    const { rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) =>
+        useMonitor<TestData>(useCase, [], { enabled }),
+      { initialProps: { enabled: false } },
+    );
+
+    expect(execute).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+
+    expect(execute).toHaveBeenCalledOnce();
+
+    rerender({ enabled: false });
 
     expect(disconnect).toHaveBeenCalledOnce();
   });

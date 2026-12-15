@@ -8,7 +8,8 @@ import type {
 import { type ICampusRepository } from "@/src/application/ports/output/locations/ICampusRepositories";
 
 // Entities
-import type Campus from "@/src/domain/entities/locations/CampusEntity";
+import Campus from "@/src/domain/entities/locations/CampusEntity";
+import Institution from "@/src/domain/entities/locations/InstitutionEntity";
 
 // Value Objects
 import UUID from "@/src/domain/valueObjects/UUID";
@@ -19,14 +20,13 @@ class GetAllCampusesUseCase implements IGetAllCampusesUseCase {
   async execute(
     params?: PaginationParams,
     institution_id?: string,
-  ): Promise<PaginatedResult<Campus>> {
+  ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>> {
     if (!institution_id) {
       return await this.CampusRepository.findAll(params);
     }
+    const validInstitutions = Institution.reconstruct(new UUID(institution_id));
 
-    const institution_UUID = new UUID(institution_id);
-
-    return await this.CampusRepository.findAll(params, institution_UUID);
+    return await this.CampusRepository.findAll(params, validInstitutions);
   }
 }
 

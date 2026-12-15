@@ -8,7 +8,7 @@ import { useAuth } from "@web/shared/contexts/AuthContext";
 import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfinite";
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
-vi.mock("@web/shared/contexts//AuthContext", () => ({
+vi.mock("@web/shared/contexts/AuthContext", () => ({
     useAuth: vi.fn(),
 }));
 
@@ -46,17 +46,31 @@ const mockInstitutions = [
     { id: { value: INSTITUTION_2_ID }, name: "UFC" },
 ];
 
-const mockCampusesByInstitution: Record<
-    string,
-    Array<{ id: { value: string }; name: string }>
-> = {
+const mockCampusesByInstitution = {
     [INSTITUTION_1_ID]: [
-        { id: { value: CAMPUS_1_ID }, name: "Campus Pau dos Ferros" },
+        {
+            campus: {
+                id: { value: CAMPUS_1_ID },
+                name: "Campus Pau dos Ferros",
+            },
+            institution: {
+                id: { value: INSTITUTION_1_ID },
+                name: "IFRN",
+            },
+        },
     ],
     [INSTITUTION_2_ID]: [
         {
-            id: { value: "44444444-4444-4444-8444-444444444444" },
-            name: "Campus Fortaleza",
+            campus: {
+                id: {
+                    value: "44444444-4444-4444-8444-444444444444",
+                },
+                name: "Campus Fortaleza",
+            },
+            institution: {
+                id: { value: INSTITUTION_2_ID },
+                name: "UFC",
+            },
         },
     ],
 };
@@ -99,13 +113,21 @@ describe("RegisterForm", () => {
             (institutionId?: string) =>
                 ({
                     data: institutionId
-                        ? { pages: [{ data: mockCampusesByInstitution[institutionId] ?? [] }] }
+                        ? {
+                            pages: [
+                                {
+                                    data: mockCampusesByInstitution[
+                                        institutionId as keyof typeof mockCampusesByInstitution
+                                    ] ?? [],
+                                },
+                            ],
+                        }
                         : undefined,
                     isLoading: false,
                     hasNextPage: false,
                     isFetchingNextPage: false,
                     fetchNextPage: vi.fn(),
-                }) as unknown as ReturnType<typeof useCampusInfinite>
+                }) as unknown as ReturnType<typeof useCampusInfinite>,
         );
     });
 

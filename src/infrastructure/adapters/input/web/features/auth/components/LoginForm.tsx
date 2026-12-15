@@ -1,7 +1,7 @@
 // Bibliotecas externas
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation } from "react-router";
 
@@ -33,7 +33,7 @@ export default function LoginForm() {
   const form = useForm<LoginWithSystemSchemaFormValues>({
     resolver: zodResolver(LoginWithSystemSchema),
     defaultValues: {
-      email: "",
+      identifier: "",
       password: "",
     },
   });
@@ -56,10 +56,10 @@ export default function LoginForm() {
         <FieldGroup>
           <FormField
             control={form.control}
-            name="email"
-            label="Email"
-            placeholder="Digite seu email aqui"
-            icon={Mail}
+            name="identifier"
+            label="Usuário"
+            placeholder="Digite seu email ou sua matrícula aqui"
+            icon={User}
             autoComplete="email"
           />
 

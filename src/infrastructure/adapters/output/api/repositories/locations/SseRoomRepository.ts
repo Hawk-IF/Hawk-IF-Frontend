@@ -101,8 +101,8 @@ class SseRoomRepository
       (data: QuantityByStatusRoomResponse) => {
         return {
           Free: data.Free,
-          Used: data.Inaccessible,
-          Inaccessible: data.Used,
+          Used: data.Used,
+          Inaccessible: data.Inaccessible,
         };
       },
     );

@@ -91,8 +91,8 @@ describe("SseRoomRepository", () => {
     mockConnect.mockImplementation((_url, _options, connectionCallbacks) => {
       connectionCallbacks.onMessage({
         Free: 5,
-        Used: 2,
-        Inaccessible: 9,
+        Used: 9,
+        Inaccessible: 2,
       });
       return vi.fn();
     });

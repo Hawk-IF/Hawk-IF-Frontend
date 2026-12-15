@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { useAnimate } from "motion/react";
 
 type RoomEcgFlatlineProps = {
@@ -6,17 +6,26 @@ type RoomEcgFlatlineProps = {
   color: string;
 };
 
-export function RoomEcgFlatline({ duration, color }: RoomEcgFlatlineProps) {
+const SEGMENTS = [0, 120, 240, 360];
+
+export const RoomEcgFlatline = memo(function RoomEcgFlatline({
+  duration,
+  color,
+}: RoomEcgFlatlineProps) {
   const [scope, animate] = useAnimate();
 
   useEffect(() => {
+    const element = scope.current;
+    if (!element) return;
+
     const controls = animate(
-      scope.current,
-      { x: "-50%" },
+      element,
+      { x: ["0%", "-50%"] },
       {
         duration,
         ease: "linear",
         repeat: Infinity,
+        repeatType: "loop",
       },
     );
 
@@ -30,14 +39,15 @@ export function RoomEcgFlatline({ duration, color }: RoomEcgFlatlineProps) {
       stroke={color}
       strokeWidth="2"
       strokeLinecap="round"
+      style={{ willChange: "transform" }}
     >
-      {Array.from({ length: 4 }, (_, index) => (
+      {SEGMENTS.map((offset) => (
         <path
-          key={index}
+          key={offset}
           d="M0 32 H120"
-          transform={`translate(${index * 120} 0)`}
+          transform={`translate(${offset} 0)`}
         />
       ))}
     </g>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
 import { RoomEcgPulse } from "./RoomEcgPulse";
 import { RoomEcgFlatline } from "./RoomEcgFlatline";
@@ -32,7 +33,7 @@ const paths = {
     "M0 32 H5 L9 30 L13 34 L17 32 H22 L26 28 L30 37 L34 8 L40 54 L46 25 L50 32 H55 L59 30 L63 34 L67 32 H72 L76 28 L80 37 L84 8 L90 54 L96 25 L100 32 H120",
 };
 
-export default function RoomEcg({ status }: RoomEcgProps) {
+function RoomEcg({ status }: RoomEcgProps) {
   const config = status ? roomEcgConfig[status] : null;
 
   return (
@@ -65,3 +66,5 @@ export default function RoomEcg({ status }: RoomEcgProps) {
     </div>
   );
 }
+
+export default memo(RoomEcg);

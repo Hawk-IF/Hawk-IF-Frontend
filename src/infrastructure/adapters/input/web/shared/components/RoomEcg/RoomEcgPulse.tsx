@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { useAnimate } from "motion/react";
 
 type RoomEcgPulseProps = {
@@ -7,22 +7,32 @@ type RoomEcgPulseProps = {
   path: string;
 };
 
-export function RoomEcgPulse({ duration, color, path }: RoomEcgPulseProps) {
+const SEGMENTS = [0, 120, 240, 360];
+
+export const RoomEcgPulse = memo(function RoomEcgPulse({
+  duration,
+  color,
+  path,
+}: RoomEcgPulseProps) {
   const [scope, animate] = useAnimate();
 
   useEffect(() => {
+    const element = scope.current;
+    if (!element) return;
+
     const controls = animate(
-      scope.current,
-      { x: "-50%" },
+      element,
+      { x: ["0%", "-50%"] },
       {
         duration,
         ease: "linear",
         repeat: Infinity,
+        repeatType: "loop",
       },
     );
 
     return () => controls.stop();
-  }, [duration, animate, scope]);
+  }, [duration, path, animate, scope]);
 
   return (
     <g
@@ -32,10 +42,11 @@ export function RoomEcgPulse({ duration, color, path }: RoomEcgPulseProps) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+      style={{ willChange: "transform" }}
     >
-      {Array.from({ length: 4 }, (_, index) => (
-        <path key={index} d={path} transform={`translate(${index * 120} 0)`} />
+      {SEGMENTS.map((offset) => (
+        <path key={offset} d={path} transform={`translate(${offset} 0)`} />
       ))}
     </g>
   );
-}
+});

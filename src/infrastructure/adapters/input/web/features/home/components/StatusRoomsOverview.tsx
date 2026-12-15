@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
 import StatusRoomCard from "./StatusRoomCard";
 import { useMonitor } from "@web/shared/hooks/useMonitor";
@@ -5,9 +6,11 @@ import { DoorOpen, DoorClosed, DoorClosedLocked, Sigma } from "lucide-react";
 import ErrorAlert from "@web/shared/components/ErrorAlert";
 
 export default function StatusRoomsOverview() {
+  const params = useMemo(() => [] as const, []);
+
   const { data, error, isConnected } = useMonitor(
     useCaseDependencies.monitorRoomQuantityStatus,
-    [],
+    params,
   );
 
   const freeRooms = data?.Free ?? 0;

@@ -43,6 +43,9 @@ export function CampusesFilters({ control }: CampusesFiltersProps) {
         name="institution_id"
         placeholder="Todas as instituições"
         options={institutionsOptions}
+        hasNextPage={institutionsQuery.hasNextPage}
+        isFetchingNextPage={institutionsQuery.isFetchingNextPage}
+        onLoadMore={institutionsQuery.fetchNextPage}
       />
     </div>
   );

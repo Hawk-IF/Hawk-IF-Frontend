@@ -1,9 +1,9 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
-import type { LucideIcon } from "lucide-react";
-
-import { CircleAlert } from "lucide-react";
+import { type LucideIcon, CircleAlert } from "lucide-react";
+import InfiniteScrollTrigger from "@web/shared/components/InfiniteScrollTrigger";
+import { useInfiniteScroll } from "@web/shared/hooks/useInfiniteScroll";
 
 // shadcn/ui
 import {
@@ -33,7 +33,9 @@ type FormSelectProps<
   options: SelectOption[];
   icon?: LucideIcon;
   disabled?: boolean;
-  children?: ReactNode;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
+  onLoadMore?: () => void;
 };
 
 export default function FormSelect<
@@ -48,9 +50,17 @@ export default function FormSelect<
   options,
   icon: Icon,
   disabled = false,
-  children,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
 }: FormSelectProps<TInput, TContext, TOutput>) {
   const id = useId();
+  const { sentinelRef } = useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    onLoadMore,
+  });
+
   const hasOptions = options.length > 0;
 
   return (
@@ -165,9 +175,14 @@ export default function FormSelect<
                       Nenhuma opção disponível
                     </div>
                   )}
-
-                  {children}
                 </div>
+
+                {hasNextPage && (
+                  <InfiniteScrollTrigger
+                    sentinelRef={sentinelRef}
+                    isFetchingNextPage={isFetchingNextPage}
+                  />
+                )}
               </SelectContent>
             </Select>
           </div>

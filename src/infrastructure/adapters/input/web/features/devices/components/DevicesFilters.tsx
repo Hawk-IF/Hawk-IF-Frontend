@@ -53,6 +53,9 @@ export function DevicesFilters({ control }: DevicesFiltersProps) {
         name="rooms_id"
         placeholder="Todas as Salas"
         options={roomsOptions}
+        hasNextPage={roomsQuery.hasNextPage}
+        isFetchingNextPage={roomsQuery.isFetchingNextPage}
+        onLoadMore={roomsQuery.fetchNextPage}
       />
     </div>
   );

@@ -53,6 +53,9 @@ export function SectionsFilters({ control }: SectionsFiltersProps) {
         name="campuses_id"
         placeholder="Todos os campus"
         options={campusesOptions}
+        hasNextPage={campusesQuery.hasNextPage}
+        isFetchingNextPage={campusesQuery.isFetchingNextPage}
+        onLoadMore={campusesQuery.fetchNextPage}
       />
     </div>
   );

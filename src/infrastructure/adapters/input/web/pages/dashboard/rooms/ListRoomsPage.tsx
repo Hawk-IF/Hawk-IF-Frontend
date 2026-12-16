@@ -24,7 +24,13 @@ export default function ListRoomsPage() {
       defaultValues={RoomsFiltersDefaultValues}
       columns={RoomsColumns}
       useListing={useFindRooms}
-      renderFilters={(form) => <RoomsFilters control={form.control} />}
+      renderFilters={(form) => (
+        <RoomsFilters
+          control={form.control}
+          setValue={form.setValue}
+          isSubmitted={form.formState.isSubmitted}
+        />
+      )}
       createAction={{
         label: "Criar Sala",
         route: routes.CREATE_ROOM.path,

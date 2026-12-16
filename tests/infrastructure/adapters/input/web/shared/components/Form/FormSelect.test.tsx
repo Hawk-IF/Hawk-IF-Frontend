@@ -1,11 +1,25 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect, vi, beforeEach } from "vitest";
 import { useForm } from "react-hook-form";
 import { Building2 } from "lucide-react";
-import type { ReactNode } from "react";
 
 import FormSelect from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormSelect";
+import { useInfiniteScroll } from "@web/shared/hooks/useInfiniteScroll";
+
+vi.mock("@web/shared/hooks/useInfiniteScroll", () => ({
+    useInfiniteScroll: vi.fn(() => ({
+        sentinelRef: { current: null },
+    })),
+}));
+
+vi.mock("@web/shared/components/InfiniteScrollTrigger", () => ({
+    default: ({ isFetchingNextPage }: { isFetchingNextPage?: boolean }) => (
+        <div data-testid="infinite-scroll-trigger">
+            {isFetchingNextPage ? "Carregando mais..." : "Trigger"}
+        </div>
+    ),
+}));
 
 type FormValues = {
     campus_id: string;
@@ -23,7 +37,9 @@ type FormSelectWrapperProps = {
     disabled?: boolean;
     withIcon?: boolean;
     errorMessage?: string;
-    children?: ReactNode;
+    hasNextPage?: boolean;
+    isFetchingNextPage?: boolean;
+    onLoadMore?: () => void;
     onSubmit?: (data: FormValues) => void;
 };
 
@@ -33,7 +49,9 @@ function FormSelectWrapper({
     disabled = false,
     withIcon = false,
     errorMessage,
-    children,
+    hasNextPage,
+    isFetchingNextPage,
+    onLoadMore,
     onSubmit = vi.fn(),
 }: FormSelectWrapperProps) {
     const { control, setError, handleSubmit } = useForm<FormValues>({
@@ -59,15 +77,20 @@ function FormSelectWrapper({
                 options={selectOptions}
                 icon={withIcon ? Building2 : undefined}
                 disabled={disabled}
-            >
-                {children}
-            </FormSelect>
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                onLoadMore={onLoadMore}
+            />
             <button type="submit">Enviar</button>
         </form>
     );
 }
 
 describe("FormSelect", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
     test("deve renderizar o label e o placeholder corretamente", () => {
         render(<FormSelectWrapper />);
 
@@ -134,22 +157,45 @@ describe("FormSelect", () => {
         expect(screen.getByRole("combobox")).toHaveAttribute("aria-invalid", "true");
     });
 
-    test("deve renderizar o children dentro do dropdown quando fornecido", async () => {
+    test("deve renderizar o InfiniteScrollTrigger e repassar os parâmetros ao useInfiniteScroll quando hasNextPage for true", async () => {
         const user = userEvent.setup();
+        const onLoadMore = vi.fn();
 
         render(
-            <FormSelectWrapper>
-                <div data-testid="custom-footer">Role para carregar mais</div>
-            </FormSelectWrapper>
+            <FormSelectWrapper
+                hasNextPage={true}
+                isFetchingNextPage={true}
+                onLoadMore={onLoadMore}
+            />
         );
+
+        expect(useInfiniteScroll).toHaveBeenCalledWith({
+            hasNextPage: true,
+            isFetchingNextPage: true,
+            onLoadMore,
+        });
 
         await user.click(screen.getByRole("combobox", { name: "Campus" }));
 
-        expect(await screen.findByTestId("custom-footer")).toBeInTheDocument();
-        expect(screen.getByText("Role para carregar mais")).toBeInTheDocument();
+        expect(
+            await screen.findByTestId("infinite-scroll-trigger")
+        ).toBeInTheDocument();
+        expect(screen.getByText("Carregando mais...")).toBeInTheDocument();
     });
 
-    test("deve lidar corretamente quando a lista de opções estiver vazia", async () => {
+    test("não deve renderizar o InfiniteScrollTrigger quando hasNextPage for false ou omitido", async () => {
+        const user = userEvent.setup();
+
+        render(<FormSelectWrapper hasNextPage={false} />);
+
+        await user.click(screen.getByRole("combobox", { name: "Campus" }));
+
+        expect(
+            screen.queryByTestId("infinite-scroll-trigger")
+        ).not.toBeInTheDocument();
+    });
+
+    test("deve exibir mensagem de estado vazio quando a lista de opções estiver vazia", async () => {
         const user = userEvent.setup();
 
         render(<FormSelectWrapper selectOptions={[]} />);
@@ -157,5 +203,8 @@ describe("FormSelect", () => {
         await user.click(screen.getByRole("combobox", { name: "Campus" }));
 
         expect(screen.queryByRole("option")).not.toBeInTheDocument();
+        expect(
+            await screen.findByText("Nenhuma opção disponível")
+        ).toBeInTheDocument();
     });
 });

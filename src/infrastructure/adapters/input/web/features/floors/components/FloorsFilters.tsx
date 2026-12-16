@@ -53,6 +53,9 @@ export function FloorsFilters({ control }: FloorsFiltersProps) {
         name="sections_id"
         placeholder="Todos os blocos"
         options={sectionsOptions}
+        hasNextPage={sectionsQuery.hasNextPage}
+        isFetchingNextPage={sectionsQuery.isFetchingNextPage}
+        onLoadMore={sectionsQuery.fetchNextPage}
       />
     </div>
   );

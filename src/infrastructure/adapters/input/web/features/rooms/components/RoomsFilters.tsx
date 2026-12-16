@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { useWatch } from "react-hook-form";
-import type { Control } from "react-hook-form";
+import type { Control, UseFormSetValue } from "react-hook-form";
 
 import type {
   RoomsFiltersInput,
@@ -18,14 +18,26 @@ import { RoomsStatusEnumMapper } from "@web/shared/utils/mappers/RoomsStatusEnum
 
 type RoomsFiltersProps = {
   control: Control<RoomsFiltersInput, unknown, RoomsFiltersOutput>;
+  setValue: UseFormSetValue<RoomsFiltersInput>;
+  isSubmitted: boolean;
 };
 
-export function RoomsFilters({ control }: RoomsFiltersProps) {
+export function RoomsFilters({
+  control,
+  setValue,
+  isSubmitted,
+}: RoomsFiltersProps) {
   const selectedSections = useWatch({
     control,
     name: "sections_id",
     defaultValue: [],
   });
+
+  useEffect(() => {
+    setValue("floors_id", [], {
+      shouldValidate: isSubmitted,
+    });
+  }, [selectedSections, setValue, isSubmitted]);
 
   const sectionsQuery = useSectionsInfinite();
 
@@ -76,6 +88,9 @@ export function RoomsFilters({ control }: RoomsFiltersProps) {
         name="sections_id"
         placeholder="Todos os blocos"
         options={sectionsOptions}
+        hasNextPage={sectionsQuery.hasNextPage}
+        isFetchingNextPage={sectionsQuery.isFetchingNextPage}
+        onLoadMore={sectionsQuery.fetchNextPage}
       />
 
       <FormMultiSelect
@@ -84,6 +99,9 @@ export function RoomsFilters({ control }: RoomsFiltersProps) {
         placeholder="Todos os andares"
         disabled={!selectedSections.length || floorsQuery.isLoading}
         options={!selectedSections.length ? [] : floorsOptions}
+        hasNextPage={floorsQuery.hasNextPage}
+        isFetchingNextPage={floorsQuery.isFetchingNextPage}
+        onLoadMore={floorsQuery.fetchNextPage}
       />
 
       <FormMultiSelect

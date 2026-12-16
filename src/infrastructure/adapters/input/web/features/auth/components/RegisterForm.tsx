@@ -1,5 +1,5 @@
 // Bibliotecas externas
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LockKeyhole, Mail, School, User, Landmark } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -11,7 +11,7 @@ import { FieldGroup } from "@web/shared/components/ui/field";
 // Components
 import ErrorAlert from "@web/shared/components/ErrorAlert";
 import FormField from "@/src/infrastructure/adapters/input/web/shared/components/Form/FormField";
-import FormPaginatedSelect from "../../../shared/components/Form/FormPaginatedSelect";
+import FormSelect from "@web/shared/components/Form/FormSelect";
 import SubmitButton from "./SubmitButton";
 import BaseForm from "./BaseForm";
 
@@ -50,15 +50,10 @@ export default function RegisterForm() {
     name: "institutionId",
   });
 
-  const prevInstitutionRef = useRef(selectedInstitutionId);
-
   useEffect(() => {
-    if (prevInstitutionRef.current !== selectedInstitutionId) {
-      form.setValue("campusId", "", {
-        shouldValidate: form.formState.isSubmitted,
-      });
-      prevInstitutionRef.current = selectedInstitutionId;
-    }
+    form.setValue("campusId", "", {
+      shouldValidate: form.formState.isSubmitted,
+    });
   }, [selectedInstitutionId, form]);
 
   const institutionsQuery = useInstitutionsInfinite();
@@ -155,7 +150,7 @@ export default function RegisterForm() {
             autoComplete="new-password"
           />
 
-          <FormPaginatedSelect
+          <FormSelect
             control={form.control}
             name="institutionId"
             label="Instituição"
@@ -172,7 +167,7 @@ export default function RegisterForm() {
             onLoadMore={institutionsQuery.fetchNextPage}
           />
 
-          <FormPaginatedSelect
+          <FormSelect
             control={form.control}
             name="campusId"
             label="Campus"

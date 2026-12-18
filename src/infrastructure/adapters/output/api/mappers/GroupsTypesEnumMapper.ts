@@ -1,35 +1,18 @@
 import { GroupsTypes } from "@domain/entities/enums/GroupsTypes";
 import { EnumMapper } from "./EnumMapper";
 
-const API_TO_GROUP_TYPE_MAP: Record<string, GroupsTypes> = {
-  // INSTITUTION_COORDINATOR
-  institution_coordinator: GroupsTypes.INSTITUTION_COORDINATOR,
-  coordenador_instituicao: GroupsTypes.INSTITUTION_COORDINATOR,
-  inst_coord: GroupsTypes.INSTITUTION_COORDINATOR,
-
-  // COORDINATOR
-  coordinator: GroupsTypes.COORDINATOR,
-  coordenador: GroupsTypes.COORDINATOR,
-  coord: GroupsTypes.COORDINATOR,
-
-  // COADS
-  coads: GroupsTypes.COADS,
-
-  // TEACHER
-  teacher: GroupsTypes.TEACHER,
-  professor: GroupsTypes.TEACHER,
-  prof: GroupsTypes.TEACHER,
-
-  // STUDENT
-  student: GroupsTypes.STUDENT,
-  aluno: GroupsTypes.STUDENT,
-  estudante: GroupsTypes.STUDENT,
-
-  // VISITOR
-  visitor: GroupsTypes.VISITOR,
-  visitante: GroupsTypes.VISITOR,
-  guest: GroupsTypes.VISITOR,
+const GROUP_TYPE_TO_API_MAP: Record<GroupsTypes, string> = {
+  [GroupsTypes.INSTITUTION_COORDINATOR]: "Institution_coordinator",
+  [GroupsTypes.COORDINATOR]: "Coordinator",
+  [GroupsTypes.COADS]: "Coads",
+  [GroupsTypes.TEACHER]: "Teacher",
+  [GroupsTypes.STUDENT]: "Student",
+  [GroupsTypes.VISITOR]: "Visitor",
 };
+
+const API_TO_GROUP_TYPE_MAP = EnumMapper.buildIncomingMap(
+  GROUP_TYPE_TO_API_MAP,
+);
 
 export class GroupsTypesEnumMapper {
   static map(value: unknown): GroupsTypes | null {
@@ -40,5 +23,13 @@ export class GroupsTypesEnumMapper {
     return EnumMapper.mapList(values, (value) => this.map(value), [
       GroupsTypes.VISITOR,
     ]);
+  }
+
+  static reverse(value: GroupsTypes | null | undefined): string | null {
+    return EnumMapper.reverse(value, GROUP_TYPE_TO_API_MAP);
+  }
+
+  static reverseList(values: (GroupsTypes | null | undefined)[]): string[] {
+    return EnumMapper.reverseList(values, (value) => this.reverse(value));
   }
 }

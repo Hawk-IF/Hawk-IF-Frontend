@@ -8,18 +8,15 @@ type RoomStatusBadgeProps = {
 };
 
 const variants = {
-  [RoomsStatus.FREE.toLowerCase()]:
-    "bg-emerald-100 text-emerald-700 hover:bg-emerald-100",
+  [RoomsStatus.FREE]: "bg-emerald-100 text-emerald-700 hover:bg-emerald-100",
 
-  [RoomsStatus.USED.toLowerCase()]:
-    "bg-amber-100 text-amber-700 hover:bg-amber-100",
+  [RoomsStatus.USED]: "bg-amber-100 text-amber-700 hover:bg-amber-100",
 
-  [RoomsStatus.INACCESSIBLE.toLowerCase()]:
-    "bg-red-100 text-red-700 hover:bg-red-100",
+  [RoomsStatus.INACCESSIBLE]: "bg-red-100 text-red-700 hover:bg-red-100",
 } satisfies Record<string, string>;
 
 const RoomStatusBadge = ({ status }: RoomStatusBadgeProps) => {
-  const config = variants[status.toLowerCase()];
+  const config = variants[status];
 
   return (
     <Badge className={`flex gap-2 ${config}`}>

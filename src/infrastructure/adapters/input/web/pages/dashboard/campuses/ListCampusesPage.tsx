@@ -29,7 +29,7 @@ export default function ListCampusesPage() {
       defaultValues={CampusesFiltersDefaultValues}
       columns={CampusesColumns}
       useListing={useFindCampuses}
-      renderFilters={(form) => <CampusesFilters control={form.control} />}
+      renderFilters={() => <CampusesFilters />}
       createAction={{
         label: "Criar Campus",
         route: routes.CREATE_CAMPUS.path,

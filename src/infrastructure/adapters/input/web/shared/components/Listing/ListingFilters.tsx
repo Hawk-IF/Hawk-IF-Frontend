@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import type { FieldValues, UseFormReturn } from "react-hook-form";
+import {
+  type FieldValues,
+  type UseFormReturn,
+  FormProvider,
+} from "react-hook-form";
 import { Filter, FilterX } from "lucide-react";
 
 import { Button } from "@web/shared/components/ui/button";
@@ -26,29 +30,29 @@ export default function ListingFilters<
   onSubmit,
 }: ListingFiltersProps<TInput, TOutput>) {
   return (
-    <form
-      onSubmit={form.handleSubmit(onSubmit)}
-      className="flex flex-col gap-4"
-    >
-      {renderFilters(form)}
-
-      <div className="flex gap-4">
-        <Button
-          type="submit"
-          className="bg-emerald-900 hover:bg-emerald-800 p-5.5 text-white cursor-pointer transition-all hover:scale-102 shadow-sm hover:shadow-md"
-        >
-          <Filter /> Filtrar
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClear}
-          className="border-slate-200 hover:border-slate-300 p-5.5 cursor-pointer transition-all hover:scale-102 shadow-sm hover:shadow-md text-emerald-900"
-        >
-          <FilterX /> Limpar
-        </Button>
-      </div>
-    </form>
+    <FormProvider {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+      >
+        {renderFilters(form)}
+        <div className="flex gap-4">
+          <Button
+            type="submit"
+            className="bg-emerald-900 hover:bg-emerald-800 p-5.5 text-white cursor-pointer transition-all hover:scale-102 shadow-sm hover:shadow-md"
+          >
+            <Filter /> Filtrar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClear}
+            className="border-slate-200 hover:border-slate-300 p-5.5 cursor-pointer transition-all hover:scale-102 shadow-sm hover:shadow-md text-emerald-900"
+          >
+            <FilterX /> Limpar
+          </Button>
+        </div>
+      </form>
+    </FormProvider>
   );
 }

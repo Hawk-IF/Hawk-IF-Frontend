@@ -30,36 +30,42 @@ type CampusPayload = {
 
 class CampusRepository extends BaseRepository implements ICampusRepository {
   async findAll(
-    paginationParams?: PaginationParams,
-    institution?: Institution,
+    params?: PaginationParams & {
+      institution?: Institution;
+    },
   ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>> {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<CampusResponse>>(
-        "/organization/campuses",
-        {
-          params: { offset, limit, institution_id: institution?.id?.value },
-        },
-      );
+    const { limit, offset, institution } = params ?? {};
 
-      return {
-        total: data.total,
-        data: data.data.map((element) => {
-          return {
-            campus: Campus.reconstruct(
-              new UUID(element.id),
-              element.name,
-              element.acronym,
-              new UUID(element.institution.id),
-            ),
-            institution: Institution.reconstruct(
-              new UUID(element.institution.id),
-              element.institution.name,
-              element.institution.acronym,
-            ),
-          };
-        }),
-      };
-    }, paginationParams);
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<PaginatedResult<CampusResponse>>(
+          "/organization/campuses",
+          {
+            params: { offset, limit, institution_id: institution?.id?.value },
+          },
+        );
+
+        return {
+          total: data.total,
+          data: data.data.map((element) => {
+            return {
+              campus: Campus.reconstruct(
+                new UUID(element.id),
+                element.name,
+                element.acronym,
+                new UUID(element.institution.id),
+              ),
+              institution: Institution.reconstruct(
+                new UUID(element.institution.id),
+                element.institution.name,
+                element.institution.acronym,
+              ),
+            };
+          }),
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async findById(

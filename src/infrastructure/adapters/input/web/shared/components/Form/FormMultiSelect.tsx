@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, Fragment } from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { type LucideIcon, ChevronDown, CircleAlert } from "lucide-react";
@@ -39,6 +39,7 @@ type FormMultiSelectProps<
   label?: string;
   placeholder: string;
   options: SelectOption[];
+  onValueChange?: (values: string[]) => void;
   icon?: LucideIcon;
   disabled?: boolean;
   hasNextPage?: boolean;
@@ -56,6 +57,7 @@ export default function FormMultiSelect<
   label,
   placeholder,
   options,
+  onValueChange,
   icon: Icon,
   disabled = false,
   hasNextPage,
@@ -74,6 +76,7 @@ export default function FormMultiSelect<
   return (
     <Controller
       name={name}
+      key={id}
       control={control}
       render={({ field, fieldState }) => {
         const selectedValues: string[] = Array.isArray(field.value)
@@ -84,12 +87,17 @@ export default function FormMultiSelect<
           selectedValues.includes(option.value),
         );
 
+        function handleValueChange(values: string[]) {
+          field.onChange(values);
+          onValueChange?.(values);
+        }
+
         function toggleOption(value: string) {
           const nextValues = selectedValues.includes(value)
             ? selectedValues.filter((item) => item !== value)
             : [...selectedValues, value];
 
-          field.onChange(nextValues);
+          handleValueChange(nextValues);
         }
 
         return (
@@ -179,9 +187,8 @@ export default function FormMultiSelect<
                         const selected = selectedValues.includes(option.value);
 
                         return (
-                          <>
+                          <Fragment key={option.value}>
                             <CommandItem
-                              key={option.value}
                               value={option.value}
                               onSelect={() => toggleOption(option.value)}
                               data-checked={selected}
@@ -219,7 +226,7 @@ export default function FormMultiSelect<
                             {index < options.length - 1 && (
                               <hr className="mx-auto my-1 w-[99%] border-gray-200" />
                             )}
-                          </>
+                          </Fragment>
                         );
                       })}
 
@@ -235,7 +242,7 @@ export default function FormMultiSelect<
                   {selectedValues.length > 0 && (
                     <div className="border-t border-slate-200 p-2">
                       <Button
-                        onClick={() => field.onChange([])}
+                        onClick={() => handleValueChange([])}
                         className="
                           w-full rounded-md px-3 py-6
                           text-sm font-medium

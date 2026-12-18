@@ -3,9 +3,9 @@ import Room from "@/src/domain/entities/locations/RoomEntity";
 import { EnumMapper } from "./EnumMapper";
 
 const ROOM_TYPE_TO_LABEL_MAP: Record<string, string> = {
-  [RoomsStatus.FREE.toLowerCase()]: "Livre",
-  [RoomsStatus.USED.toLowerCase()]: "Ocupada",
-  [RoomsStatus.INACCESSIBLE.toLowerCase()]: "Inacessível",
+  [RoomsStatus.FREE]: "Livre",
+  [RoomsStatus.USED]: "Ocupada",
+  [RoomsStatus.INACCESSIBLE]: "Inacessível",
 };
 
 export class RoomsStatusEnumMapper {

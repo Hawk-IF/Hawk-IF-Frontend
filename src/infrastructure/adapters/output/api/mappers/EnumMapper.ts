@@ -32,4 +32,47 @@ export class EnumMapper {
 
     return returnFallback && returnFallback.length > 0 ? returnFallback : [];
   }
+
+  static buildIncomingMap<TEnum extends string>(
+    toApiMap: Record<TEnum, string>,
+    aliases: Record<string, TEnum> = {},
+  ): Record<string, TEnum> {
+    const incomingMap: Record<string, TEnum> = {};
+
+    (Object.keys(toApiMap) as TEnum[]).forEach((enumKey) => {
+      const apiValue = toApiMap[enumKey].trim().toLowerCase();
+      incomingMap[apiValue] = enumKey;
+      incomingMap[enumKey.trim().toLowerCase()] = enumKey;
+    });
+
+    Object.entries(aliases).forEach(([alias, enumKey]) => {
+      incomingMap[alias.trim().toLowerCase()] = enumKey;
+    });
+
+    return incomingMap;
+  }
+
+  static reverse<TEnum extends string>(
+    value: TEnum | null | undefined,
+    map: Record<TEnum, string>,
+  ): string | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    return map[value] ?? null;
+  }
+
+  static reverseList<TEnum extends string>(
+    values: (TEnum | null | undefined)[],
+    mapFn: (item: TEnum | null | undefined) => string | null,
+  ): string[] {
+    if (!Array.isArray(values)) {
+      return [];
+    }
+
+    return values
+      .map((item) => mapFn(item))
+      .filter((mappedValue): mappedValue is string => mappedValue !== null);
+  }
 }

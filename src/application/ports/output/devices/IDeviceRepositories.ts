@@ -14,9 +14,10 @@ import UUID from "@domain/valueObjects/UUID";
 
 export interface IDeviceRepository {
   findAll(
-    params?: PaginationParams,
-    name?: string,
-    rooms?: Room[],
+    params?: PaginationParams & {
+      name?: string;
+      rooms?: Room[];
+    },
   ): Promise<
     PaginatedResult<{ device: Device; room: Room | null; campus: Campus }>
   >;

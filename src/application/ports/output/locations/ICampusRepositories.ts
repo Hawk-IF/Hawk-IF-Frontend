@@ -13,8 +13,9 @@ import UUID from "@domain/valueObjects/UUID";
 
 export interface ICampusRepository {
   findAll(
-    params?: PaginationParams,
-    institution?: Institution,
+    params?: PaginationParams & {
+      institution?: Institution;
+    },
   ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>>;
   findById(
     id: UUID,

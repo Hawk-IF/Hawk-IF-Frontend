@@ -46,32 +46,33 @@ type RoomPayload = {
   description?: string | null;
   floor_id?: string;
   number?: number;
-  status?: RoomsStatus;
-  type?: RoomsTypes;
+  status?: string;
+  type?: string;
   capacity?: number | null;
 };
 
 class RoomRepository extends BaseRepository implements IRoomRepository {
   async findAll(
-    paginationParams?: PaginationParams,
-    name?: string,
-    status?: RoomsStatus[],
-    floors?: Floor[],
-    sections?: Section[],
+    params?: PaginationParams & {
+      name?: string;
+      status?: RoomsStatus[];
+      floors?: Floor[];
+      sections?: Section[];
+    },
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>> {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<PartialRoomResponse>>(
-        "/rooms",
-        {
+    const { limit, offset, name, floors, sections, status } = params ?? {};
+
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<
+          PaginatedResult<PartialRoomResponse>
+        >("/rooms", {
           params: {
             offset,
             limit,
             name: name?.trim() || undefined,
             ...listToParamsDict(
-              status?.map(
-                (item) =>
-                  item.charAt(0).toUpperCase() + item.slice(1).toLowerCase(),
-              ),
+              status?.map((status) => RoomsStatusEnumMapper.reverse(status)!),
               "status",
             ),
             ...listToParamsDict(
@@ -87,36 +88,37 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
               "sections",
             ),
           },
-        },
-      );
+        });
 
-      return {
-        total: data.total,
-        data: data.data.map((element) => {
-          return {
-            room: Room.reconstruct(
-              new UUID(element.id),
-              element.name,
-              undefined,
-              new UUID(element.floor.id),
-              element.number,
-              RoomsStatusEnumMapper.map(element.status)!,
-              RoomsTypesEnumMapper.map(element.type)!,
-              element.capacity,
-            ),
-            floor: Floor.reconstruct(
-              new UUID(element.floor.id),
-              element.floor.number,
-              new UUID(element.floor.section.id),
-            ),
-            section: Section.reconstruct(
-              new UUID(element.floor.section.id),
-              element.floor.section.name,
-            ),
-          };
-        }),
-      };
-    }, paginationParams);
+        return {
+          total: data.total,
+          data: data.data.map((element) => {
+            return {
+              room: Room.reconstruct(
+                new UUID(element.id),
+                element.name,
+                undefined,
+                new UUID(element.floor.id),
+                element.number,
+                RoomsStatusEnumMapper.map(element.status)!,
+                RoomsTypesEnumMapper.map(element.type)!,
+                element.capacity,
+              ),
+              floor: Floor.reconstruct(
+                new UUID(element.floor.id),
+                element.floor.number,
+                new UUID(element.floor.section.id),
+              ),
+              section: Section.reconstruct(
+                new UUID(element.floor.section.id),
+                element.floor.section.name,
+              ),
+            };
+          }),
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async save(
@@ -128,8 +130,8 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
         description: room.description,
         floor_id: room.floor_id?.value,
         number: room.number,
-        status: room.status,
-        type: room.type,
+        status: RoomsStatusEnumMapper.reverse(room.status) ?? undefined,
+        type: RoomsTypesEnumMapper.reverse(room.type) ?? undefined,
         capacity: room.capacity,
       };
 
@@ -172,8 +174,8 @@ class RoomRepository extends BaseRepository implements IRoomRepository {
         description: room.description,
         floor_id: room.floor_id?.value,
         number: room.number,
-        status: room.status,
-        type: room.type,
+        status: RoomsStatusEnumMapper.reverse(room.status) ?? undefined,
+        type: RoomsTypesEnumMapper.reverse(room.type) ?? undefined,
         capacity: room.capacity,
       };
 

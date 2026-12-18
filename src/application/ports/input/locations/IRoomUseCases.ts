@@ -16,12 +16,40 @@ import type {
 
 export interface IGetAllRoomsUseCase {
   execute(
-    params?: PaginationParams,
-    search?: string,
-    sections_id?: string[],
-    floors_id?: string[],
-    status?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      sections_id?: string[];
+      floors_id?: string[];
+      status?: string[];
+    },
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>>;
+}
+
+export interface ICreateRoomUseCase {
+  execute(payload: {
+    name: string;
+    description: string | null;
+    floor_id: string;
+    number: number;
+    status: string;
+    type: string;
+    capacity: number | null;
+  }): Promise<{ room: Room; floor: Floor; section: Section }>;
+}
+
+export interface IUpdateRoomUseCase {
+  execute(
+    original: Room,
+    payload: {
+      name: string;
+      description: string | null;
+      floor_id: string;
+      number: number;
+      status: string;
+      type: string;
+      capacity: number | null;
+    },
+  ): Promise<{ room: Room; floor: Floor; section: Section }>;
 }
 
 export interface IMonitorRoomByIdUseCase {

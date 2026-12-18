@@ -1,20 +1,15 @@
 import { useMemo } from "react";
-import type { Control } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
-import type {
-  CampusesFiltersInput,
-  CampusesFiltersOutput,
-} from "@web/features/campuses/schemas/CampusesSchema";
+import type { CampusesFiltersInput } from "@web/features/campuses/schemas/CampusesSchema";
 
 import { useInstitutionsInfinite } from "@web/shared/hooks/useInstitutionsInfinite";
 
 import FormSelect from "@web/shared/components/Form/FormSelect";
 
-type CampusesFiltersProps = {
-  control: Control<CampusesFiltersInput, unknown, CampusesFiltersOutput>;
-};
+export function CampusesFilters() {
+  const { control } = useFormContext<CampusesFiltersInput>();
 
-export function CampusesFilters({ control }: CampusesFiltersProps) {
   const institutionsQuery = useInstitutionsInfinite();
 
   const institutionsOptions = useMemo(

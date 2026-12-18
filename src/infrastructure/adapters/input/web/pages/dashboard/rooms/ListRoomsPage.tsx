@@ -1,4 +1,4 @@
-import { Listing } from "@web/shared/components//Listing/Listing";
+import { Listing } from "@web/shared/components/Listing/Listing";
 
 import { RoomsFiltersSchema } from "@web/features/rooms/schemas/RoomsSchema";
 import { RoomsFiltersDefaultValues } from "@web/features/rooms/constants/ListRooms";
@@ -24,13 +24,7 @@ export default function ListRoomsPage() {
       defaultValues={RoomsFiltersDefaultValues}
       columns={RoomsColumns}
       useListing={useFindRooms}
-      renderFilters={(form) => (
-        <RoomsFilters
-          control={form.control}
-          setValue={form.setValue}
-          isSubmitted={form.formState.isSubmitted}
-        />
-      )}
+      renderFilters={() => <RoomsFilters />}
       createAction={{
         label: "Criar Sala",
         route: routes.CREATE_ROOM.path,

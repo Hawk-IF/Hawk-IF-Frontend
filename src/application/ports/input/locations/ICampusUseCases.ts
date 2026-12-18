@@ -10,7 +10,8 @@ import type {
 
 export interface IGetAllCampusesUseCase {
   execute(
-    params?: PaginationParams,
-    institution_id?: string,
+    params?: PaginationParams & {
+      institution_id?: string;
+    },
   ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>>;
 }

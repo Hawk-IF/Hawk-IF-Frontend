@@ -6,6 +6,7 @@ import RoomInformationDetail from "@web/features/rooms/components/RoomInformatio
 import RoomStatusDetail from "@web/features/rooms/components/RoomStatusDetail";
 import { useMonitor } from "@web/shared/hooks/useMonitor";
 import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
+import { RoomsTypesEnumMapper } from "@web/shared/utils/mappers/RoomsTypesEnumMapper";
 
 const DetailRoomPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -53,18 +54,16 @@ const DetailRoomPage = () => {
 
   return (
     <div className="space-y-8">
-      <RoomHeaderDetail
-        roomNumber={data.room.number ?? "-"}
-        blockName={data.section.name ?? "-"}
-        campusName="none"
-      />
+      <RoomHeaderDetail roomNumber={data.room.number ?? "-"} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
         <RoomInformationDetail
           name={data.room.name ?? "-"}
-          type={data.room.type ?? "-"}
+          type={
+            (data.room.type && RoomsTypesEnumMapper.map(data.room.type)) ?? "-"
+          }
           block={data.section.name ?? "-"}
-          campus="none"
+          campus="-"
           capacity={data.room.capacity ?? 0}
           description={data.room.description ?? "-"}
         />

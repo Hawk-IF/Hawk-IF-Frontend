@@ -3,13 +3,12 @@ import Group from "@/src/domain/entities/access/GroupEntity";
 import { EnumMapper } from "./EnumMapper";
 
 const GROUP_TYPE_TO_LABEL_MAP: Record<string, string> = {
-  [GroupsTypes.INSTITUTION_COORDINATOR.toLowerCase()]:
-    "Coordenador Institucional",
-  [GroupsTypes.COORDINATOR.toLowerCase()]: "Coordenador",
-  [GroupsTypes.COADS.toLowerCase()]: "Coades",
-  [GroupsTypes.TEACHER.toLowerCase()]: "Professor",
-  [GroupsTypes.STUDENT.toLowerCase()]: "Estudante",
-  [GroupsTypes.VISITOR.toLowerCase()]: "Visitante",
+  [GroupsTypes.INSTITUTION_COORDINATOR]: "Coordenador Institucional",
+  [GroupsTypes.COORDINATOR]: "Coordenador",
+  [GroupsTypes.COADS]: "Coades",
+  [GroupsTypes.TEACHER]: "Professor",
+  [GroupsTypes.STUDENT]: "Estudante",
+  [GroupsTypes.VISITOR]: "Visitante",
 };
 
 export class GroupsTypesEnumMapper {

@@ -9,14 +9,6 @@ type FindDevicesParams = PaginationParams & DevicesFiltersOutput;
 export const useFindDevices = (params: FindDevicesParams) => {
   return useQuery({
     queryKey: ["Devices", "Find", params],
-    queryFn: () =>
-      useCaseDependencies.getAllDevices.execute(
-        {
-          limit: params.limit,
-          offset: params.offset,
-        },
-        params.search,
-        params.rooms_id,
-      ),
+    queryFn: () => useCaseDependencies.getAllDevices.execute(params),
   });
 };

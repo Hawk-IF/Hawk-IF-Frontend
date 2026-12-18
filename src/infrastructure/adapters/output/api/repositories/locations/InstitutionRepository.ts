@@ -24,27 +24,31 @@ class InstitutionRepository
   implements IInstitutionRepository
 {
   async findAll(
-    paginationParams?: PaginationParams,
+    params?: PaginationParams,
   ): Promise<PaginatedResult<Institution>> {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<InstitutionResponse>>(
-        "/organization/institutions",
-        {
-          params: { offset, limit },
-        },
-      );
+    const { limit, offset } = params ?? {};
 
-      return {
-        total: data.total,
-        data: data.data.map((element) =>
-          Institution.reconstruct(
-            new UUID(element.id),
-            element.name,
-            element.acronym,
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<
+          PaginatedResult<InstitutionResponse>
+        >("/organization/institutions", {
+          params: { offset, limit },
+        });
+
+        return {
+          total: data.total,
+          data: data.data.map((element) =>
+            Institution.reconstruct(
+              new UUID(element.id),
+              element.name,
+              element.acronym,
+            ),
           ),
-        ),
-      };
-    }, paginationParams);
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async findById(id: UUID): Promise<Institution | null> {

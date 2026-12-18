@@ -11,38 +11,44 @@ export function getRouteBreadcrumbs(
   pathname: string,
   routes: RouteItem[],
 ): BreadcrumbItem[] {
-  const routeById = new Map<string, RouteItem>();
-  let current: RouteItem | undefined;
+  const matchedRoutes = routes
+    .filter((route) => matchPath({ path: route.path, end: true }, pathname))
+    .sort((a, b) => {
+      const getStaticSegments = (path: string) =>
+        path.split("/").filter((segment) => segment && !segment.startsWith(":"))
+          .length;
 
-  for (const route of routes) {
-    routeById.set(route.id, route);
+      return getStaticSegments(b.path) - getStaticSegments(a.path);
+    });
 
-    if (matchPath({ path: route.path, end: true }, pathname)) {
-      current = route;
-    }
-  }
+  const current = matchedRoutes[0];
 
   if (!current) return [];
+
+  const routeById = new Map(routes.map((route) => [route.id, route]));
 
   const breadcrumbs: BreadcrumbItem[] = [];
   const visited = new Set<string>();
 
-  while (current) {
-    if (visited.has(current.id)) return [];
-    visited.add(current.id);
+  let route: RouteItem | undefined = current;
 
-    if (current.breadcrumb) {
+  while (route) {
+    if (visited.has(route.id)) return [];
+    visited.add(route.id);
+
+    if (route.breadcrumb) {
       breadcrumbs.push({
-        id: current.id,
-        label: current.label,
-        path: current.path,
+        id: route.id,
+        label: route.label,
+        path: route.path,
       });
     }
 
-    if (current.parentId === null) break;
+    if (route.parentId === null) break;
 
-    current = routeById.get(current.parentId);
-    if (!current) return [];
+    route = routeById.get(route.parentId);
+
+    if (!route) return [];
   }
 
   return breadcrumbs.reverse();

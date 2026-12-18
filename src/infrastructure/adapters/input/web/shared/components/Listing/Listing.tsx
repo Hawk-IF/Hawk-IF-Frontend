@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { useNavigate } from "react-router";
 
 // UI & Icons
-import { TextSearch, Plus } from "lucide-react";
+import { TextSearch, Plus, RotateCcw, LoaderCircle } from "lucide-react";
 import { Button } from "@web/shared/components/ui/button";
 
 // Forms & Validation
@@ -83,7 +83,7 @@ export function Listing<
     defaultValues,
   });
 
-  const { data, isLoading, isFetching, isError } = useListing({
+  const { data, isLoading, isFetching, isError, refetch } = useListing({
     ...filters,
     offset,
     limit: pageSize,
@@ -140,14 +140,25 @@ export function Listing<
         </div>
 
         {isError ? (
-          <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-6 text-center">
-            <p className="text-sm font-medium text-red-600">
+          <div
+            role="alert"
+            className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-red-200 bg-white p-6 text-center"
+          >
+            <p className="text-sm font-medium text-red-700">
               Não foi possível carregar os registros.
             </p>
 
-            <p className="text-xs text-muted-foreground">
-              Tente novamente em alguns instantes.
-            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="p-5 cursor-pointer hover:scale-102 transition-all border-red-200 bg-white text-red-800 hover:bg-red-50 hover:text-red-900"
+              onClick={() => void refetch()}
+              aria-label="Tentar carregar os registros novamente"
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+              <span>Tentar novamente</span>
+            </Button>
           </div>
         ) : (
           <ListingTable
@@ -158,11 +169,14 @@ export function Listing<
         )}
 
         {isFetching && !isLoading && (
-          <span className="text-sm text-muted-foreground">
-            Atualizando resultados...
-          </span>
-        )}
+          <div className="flex items-center justify-center gap-2 py-2">
+            <LoaderCircle className="size-4 animate-spin text-emerald-700" />
 
+            <span className="text-sm font-medium text-emerald-800">
+              Atualizando resultados...
+            </span>
+          </div>
+        )}
         <ListingPagination
           offset={offset}
           limit={pageSize}

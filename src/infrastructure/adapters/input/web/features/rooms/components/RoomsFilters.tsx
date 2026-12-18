@@ -1,11 +1,6 @@
-import { useMemo, useEffect } from "react";
-import { useWatch } from "react-hook-form";
-import type { Control, UseFormSetValue } from "react-hook-form";
-
-import type {
-  RoomsFiltersInput,
-  RoomsFiltersOutput,
-} from "@web/features/rooms/schemas/RoomsSchema";
+import { useMemo } from "react";
+import { useWatch, useFormContext } from "react-hook-form";
+import type { RoomsFiltersInput } from "@web/features/rooms/schemas/RoomsSchema";
 import { useSectionsInfinite } from "@web/shared/hooks/useSectionsInfinite";
 import { useFloorsInfinite } from "@web/shared/hooks/useFloorsInfinite";
 
@@ -16,32 +11,18 @@ import { Search } from "lucide-react";
 import { RoomsStatus } from "@domain/entities/enums/RoomsStatus";
 import { RoomsStatusEnumMapper } from "@web/shared/utils/mappers/RoomsStatusEnumMapper";
 
-type RoomsFiltersProps = {
-  control: Control<RoomsFiltersInput, unknown, RoomsFiltersOutput>;
-  setValue: UseFormSetValue<RoomsFiltersInput>;
-  isSubmitted: boolean;
-};
+export function RoomsFilters() {
+  const { control, setValue, formState } = useFormContext<RoomsFiltersInput>();
 
-export function RoomsFilters({
-  control,
-  setValue,
-  isSubmitted,
-}: RoomsFiltersProps) {
   const selectedSections = useWatch({
     control,
     name: "sections_id",
     defaultValue: [],
   });
 
-  useEffect(() => {
-    setValue("floors_id", [], {
-      shouldValidate: isSubmitted,
-    });
-  }, [selectedSections, setValue, isSubmitted]);
-
   const sectionsQuery = useSectionsInfinite();
 
-  const floorsQuery = useFloorsInfinite(selectedSections);
+  const floorsQuery = useFloorsInfinite({ sections_id: selectedSections });
 
   const sectionsOptions = useMemo(() => {
     return (
@@ -91,6 +72,11 @@ export function RoomsFilters({
         hasNextPage={sectionsQuery.hasNextPage}
         isFetchingNextPage={sectionsQuery.isFetchingNextPage}
         onLoadMore={sectionsQuery.fetchNextPage}
+        onValueChange={() => {
+          setValue("floors_id", [], {
+            shouldValidate: formState.isSubmitted,
+          });
+        }}
       />
 
       <FormMultiSelect

@@ -25,6 +25,7 @@ import GetAllFloorsUseCase from "@/src/application/usecases/locations/GetAllFloo
 import GetAllSectionsUseCase from "@/src/application/usecases/locations/GetAllSectionsUseCase";
 import MonitorRoomQuantityStatusUseCase from "@/src/application/usecases/locations/MonitorRoomQuantityStatusUseCase";
 import MonitorRoomByIdUseCase from "@/src/application/usecases/locations/MonitorRoomByIdUseCase";
+import CreateRoomUseCase from "@/src/application/usecases/locations/CreateRoomUseCase";
 
 const useCaseDependencies = {
   // Access
@@ -53,13 +54,17 @@ const useCaseDependencies = {
     repositoryDependencies.institution,
   ),
   getAllCampuses: new GetAllCampusesUseCase(repositoryDependencies.campus),
+
   getAllSections: new GetAllSectionsUseCase(repositoryDependencies.section),
+
   getAllFloors: new GetAllFloorsUseCase(repositoryDependencies.floor),
+
   getAllRooms: new GetAllRoomsUseCase(repositoryDependencies.room),
   monitorRoomQuantityStatus: new MonitorRoomQuantityStatusUseCase(
     repositoryDependencies.sseRoom,
   ),
   monitorRoomById: new MonitorRoomByIdUseCase(repositoryDependencies.sseRoom),
+  createRoom: new CreateRoomUseCase(repositoryDependencies.room),
 
   // Devices
   getAllDevices: new GetAllDevicesUseCase(repositoryDependencies.device),

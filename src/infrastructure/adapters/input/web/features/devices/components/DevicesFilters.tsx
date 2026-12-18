@@ -1,10 +1,7 @@
 import { useMemo } from "react";
-import type { Control } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
-import type {
-  DevicesFiltersInput,
-  DevicesFiltersOutput,
-} from "@web/features/devices/schemas/DevicesSchema";
+import type { DevicesFiltersInput } from "@web/features/devices/schemas/DevicesSchema";
 
 import { useRoomsInfinite } from "@web/shared/hooks/useRoomsInfinite";
 
@@ -13,11 +10,8 @@ import FormMultiSelect from "@web/shared/components/Form/FormMultiSelect";
 
 import { Search } from "lucide-react";
 
-type DevicesFiltersProps = {
-  control: Control<DevicesFiltersInput, unknown, DevicesFiltersOutput>;
-};
-
-export function DevicesFilters({ control }: DevicesFiltersProps) {
+export function DevicesFilters() {
+  const { control } = useFormContext<DevicesFiltersInput>();
   const roomsQuery = useRoomsInfinite();
 
   const roomsOptions = useMemo(

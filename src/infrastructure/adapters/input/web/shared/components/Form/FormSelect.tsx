@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, Fragment } from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { type LucideIcon, CircleAlert } from "lucide-react";
@@ -31,6 +31,7 @@ type FormSelectProps<
   label?: string;
   placeholder: string;
   options: SelectOption[];
+  onValueChange?: (value: string) => void;
   icon?: LucideIcon;
   disabled?: boolean;
   hasNextPage?: boolean;
@@ -48,6 +49,7 @@ export default function FormSelect<
   label,
   placeholder,
   options,
+  onValueChange,
   icon: Icon,
   disabled = false,
   hasNextPage,
@@ -90,7 +92,10 @@ export default function FormSelect<
             <Select
               name={field.name}
               value={field.value ?? ""}
-              onValueChange={field.onChange}
+              onValueChange={(value) => {
+                field.onChange(value);
+                onValueChange?.(value);
+              }}
               disabled={disabled}
             >
               <SelectTrigger
@@ -130,9 +135,8 @@ export default function FormSelect<
                 <div className="flex flex-col gap-1.5 p-2">
                   {hasOptions ? (
                     options.map((option, index) => (
-                      <>
+                      <Fragment key={option.value}>
                         <SelectItem
-                          key={option.value}
                           value={option.value}
                           className="
                             flex items-center
@@ -168,7 +172,7 @@ export default function FormSelect<
                         {index < options.length - 1 && (
                           <hr className="m-auto w-[99%] border-gray-200" />
                         )}
-                      </>
+                      </Fragment>
                     ))
                   ) : (
                     <div className="py-6 text-center text-sm text-slate-500 select-none">

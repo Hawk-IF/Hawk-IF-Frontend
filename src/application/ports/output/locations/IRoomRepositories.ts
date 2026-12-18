@@ -21,15 +21,19 @@ import type { RoomsStatus } from "@/src/domain/entities/enums/RoomsStatus";
 
 export interface IRoomRepository {
   findAll(
-    params?: PaginationParams,
-    name?: string,
-    status?: RoomsStatus[],
-    floors?: Floor[],
-    sections?: Section[],
+    params?: PaginationParams & {
+      name?: string;
+      status?: RoomsStatus[];
+      floors?: Floor[];
+      sections?: Section[];
+    },
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>>;
 
   save(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
-  update(room: Room): Promise<{ room: Room; floor: Floor; section: Section }>;
+  update(
+    original: Room,
+    room: Room,
+  ): Promise<{ room: Room; floor: Floor; section: Section }>;
   delete(id: UUID): Promise<void>;
 }
 

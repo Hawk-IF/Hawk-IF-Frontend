@@ -29,7 +29,7 @@ export default function ListSectionsPage() {
       defaultValues={SectionsFiltersDefaultValues}
       columns={SectionsColumns}
       useListing={useFindSections}
-      renderFilters={(form) => <SectionsFilters control={form.control} />}
+      renderFilters={() => <SectionsFilters />}
       createAction={{
         label: "Criar Bloco",
         route: routes.CREATE_SECTION.path,

@@ -19,19 +19,21 @@ class GetAllDevicesUseCase implements IGetAllDevicesUseCase {
   constructor(private readonly DeviceRepository: IDeviceRepository) {}
 
   async execute(
-    params?: PaginationParams,
-    search?: string,
-    rooms_id?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      rooms_id?: string[];
+    },
   ): Promise<
     PaginatedResult<{ device: Device; room: Room | null; campus: Campus }>
   > {
+    const { limit, offset, search, rooms_id } = params ?? {};
+
     const name =
       typeof search === "string" && search.trim() ? search.trim() : undefined;
-    const validRooms = rooms_id?.map((item) =>
-      Room.reconstruct(new UUID(item)),
-    );
 
-    return await this.DeviceRepository.findAll(params, name, validRooms);
+    const rooms = rooms_id?.map((item) => Room.reconstruct(new UUID(item)));
+
+    return await this.DeviceRepository.findAll({ limit, offset, name, rooms });
   }
 }
 

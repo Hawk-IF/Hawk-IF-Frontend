@@ -18,17 +18,26 @@ class GetAllSectionsUseCase implements IGetAllSectionsUseCase {
   constructor(private readonly SectionRepository: ISectionRepository) {}
 
   async execute(
-    params?: PaginationParams,
-    search?: string,
-    campuses_id?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      campuses_id?: string[];
+    },
   ): Promise<PaginatedResult<{ section: Section; campus: Campus }>> {
+    const { limit, offset, search, campuses_id } = params ?? {};
+
     const name =
       typeof search === "string" && search.trim() ? search.trim() : undefined;
-    const validCampuses = campuses_id?.map((item) =>
+
+    const campuses = campuses_id?.map((item) =>
       Campus.reconstruct(new UUID(item)),
     );
 
-    return await this.SectionRepository.findAll(params, name, validCampuses);
+    return await this.SectionRepository.findAll({
+      limit,
+      offset,
+      name,
+      campuses,
+    });
   }
 }
 

@@ -18,15 +18,18 @@ class GetAllCampusesUseCase implements IGetAllCampusesUseCase {
   constructor(private readonly CampusRepository: ICampusRepository) {}
 
   async execute(
-    params?: PaginationParams,
-    institution_id?: string,
+    params?: PaginationParams & {
+      institution_id?: string;
+    },
   ): Promise<PaginatedResult<{ campus: Campus; institution: Institution }>> {
-    if (!institution_id) {
-      return await this.CampusRepository.findAll(params);
-    }
-    const validInstitutions = Institution.reconstruct(new UUID(institution_id));
+    const { limit, offset, institution_id } = params ?? {};
 
-    return await this.CampusRepository.findAll(params, validInstitutions);
+    if (!institution_id) {
+      return await this.CampusRepository.findAll({ limit, offset });
+    }
+    const institution = Institution.reconstruct(new UUID(institution_id));
+
+    return await this.CampusRepository.findAll({ limit, offset, institution });
   }
 }
 

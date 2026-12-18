@@ -1,10 +1,7 @@
 import { useMemo } from "react";
-import type { Control } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
-import type {
-  SectionsFiltersInput,
-  SectionsFiltersOutput,
-} from "@web/features/sections/schemas/SectionsSchema";
+import type { SectionsFiltersInput } from "@web/features/sections/schemas/SectionsSchema";
 
 import { useCampusInfinite } from "@web/shared/hooks/useCampusInfinite";
 
@@ -13,11 +10,9 @@ import FormMultiSelect from "@web/shared/components/Form/FormMultiSelect";
 
 import { Search } from "lucide-react";
 
-type SectionsFiltersProps = {
-  control: Control<SectionsFiltersInput, unknown, SectionsFiltersOutput>;
-};
+export function SectionsFilters() {
+  const { control } = useFormContext<SectionsFiltersInput>();
 
-export function SectionsFilters({ control }: SectionsFiltersProps) {
   const campusesQuery = useCampusInfinite();
 
   const campusesOptions = useMemo(

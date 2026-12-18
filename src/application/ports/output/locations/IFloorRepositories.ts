@@ -13,9 +13,10 @@ import UUID from "@domain/valueObjects/UUID";
 
 export interface IFloorRepository {
   findAll(
-    params?: PaginationParams,
-    name?: string,
-    sections?: Section[],
+    params?: PaginationParams & {
+      name?: string;
+      sections?: Section[];
+    },
   ): Promise<PaginatedResult<{ floor: Floor; section: Section }>>;
   findById(id: UUID): Promise<{ floor: Floor; section: Section } | null>;
   save(floor: Floor): Promise<{ floor: Floor; section: Section }>;

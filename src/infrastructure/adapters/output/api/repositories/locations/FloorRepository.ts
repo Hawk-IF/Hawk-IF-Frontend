@@ -28,44 +28,50 @@ type FloorPayload = {
 
 class FloorRepository extends BaseRepository implements IFloorRepository {
   async findAll(
-    paginationParams?: PaginationParams,
-    _search?: string,
-    sections?: Section[],
+    params?: PaginationParams & {
+      search?: string;
+      sections?: Section[];
+    },
   ): Promise<PaginatedResult<{ floor: Floor; section: Section }>> {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<FloorResponse>>(
-        "/organization/floors",
-        {
-          params: {
-            offset,
-            limit,
-            ...listToParamsDict(
-              sections?.flatMap((element) =>
-                element?.id?.value ? [element.id.value] : [],
-              ),
-              "sections",
-            ),
-          },
-        },
-      );
+    const { limit, offset, sections } = params ?? {};
 
-      return {
-        total: data.total,
-        data: data.data.map((element) => {
-          return {
-            floor: Floor.reconstruct(
-              new UUID(element.id),
-              element.number,
-              new UUID(element.section.id),
-            ),
-            section: Section.reconstruct(
-              new UUID(element.section.id),
-              element.section.name,
-            ),
-          };
-        }),
-      };
-    }, paginationParams);
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<PaginatedResult<FloorResponse>>(
+          "/organization/floors",
+          {
+            params: {
+              offset,
+              limit,
+              ...listToParamsDict(
+                sections?.flatMap((element) =>
+                  element?.id?.value ? [element.id.value] : [],
+                ),
+                "sections",
+              ),
+            },
+          },
+        );
+
+        return {
+          total: data.total,
+          data: data.data.map((element) => {
+            return {
+              floor: Floor.reconstruct(
+                new UUID(element.id),
+                element.number,
+                new UUID(element.section.id),
+              ),
+              section: Section.reconstruct(
+                new UUID(element.section.id),
+                element.section.name,
+              ),
+            };
+          }),
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async findById(id: UUID): Promise<{ floor: Floor; section: Section } | null> {

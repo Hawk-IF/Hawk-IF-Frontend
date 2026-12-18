@@ -3,15 +3,20 @@ import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
 
 const LIMIT = 20;
 
-export const useCampusInfinite = (institutionId?: string) => {
+type TParams = {
+  institution_id?: string;
+};
+
+export const useCampusInfinite = (params?: TParams) => {
   return useInfiniteQuery({
-    queryKey: ["campuses", "infinite", institutionId],
+    queryKey: ["campuses", "infinite", params],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      useCaseDependencies.getAllCampuses.execute(
-        { offset: pageParam, limit: LIMIT },
-        institutionId,
-      ),
+      useCaseDependencies.getAllCampuses.execute({
+        offset: pageParam,
+        limit: LIMIT,
+        ...params,
+      }),
     getNextPageParam: (lastPage, allPages) => {
       const items = lastPage.data;
       const loadedCount = allPages.flatMap((page) => page.data).length;

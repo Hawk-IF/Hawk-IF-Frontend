@@ -28,34 +28,42 @@ type SectionPayload = {
 
 class SectionRepository extends BaseRepository implements ISectionRepository {
   async findAll(
-    paginationParams?: PaginationParams,
+    params?: PaginationParams & {
+      name?: string;
+      campuses?: Campus[];
+    },
   ): Promise<PaginatedResult<{ section: Section; campus: Campus }>> {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<SectionResponse>>(
-        "/organization/sections",
-        {
-          params: { offset, limit },
-        },
-      );
+    const { limit, offset } = params ?? {};
 
-      return {
-        total: data.total,
-        data: data.data.map((element) => {
-          return {
-            section: Section.reconstruct(
-              new UUID(element.id),
-              element.name,
-              new UUID(element.campus.id),
-            ),
-            campus: Campus.reconstruct(
-              new UUID(element.campus.id),
-              element.campus.name,
-              element.campus.acronym,
-            ),
-          };
-        }),
-      };
-    }, paginationParams);
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<PaginatedResult<SectionResponse>>(
+          "/organization/sections",
+          {
+            params: { offset, limit },
+          },
+        );
+
+        return {
+          total: data.total,
+          data: data.data.map((element) => {
+            return {
+              section: Section.reconstruct(
+                new UUID(element.id),
+                element.name,
+                new UUID(element.campus.id),
+              ),
+              campus: Campus.reconstruct(
+                new UUID(element.campus.id),
+                element.campus.name,
+                element.campus.acronym,
+              ),
+            };
+          }),
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async findById(

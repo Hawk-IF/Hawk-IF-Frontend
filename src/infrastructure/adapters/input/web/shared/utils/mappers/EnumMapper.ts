@@ -8,7 +8,7 @@ export class EnumMapper {
       return null;
     }
 
-    const normalizedKey = String(rowValue).trim().toLowerCase();
+    const normalizedKey = String(rowValue).trim();
 
     return map[normalizedKey] ?? null;
   }

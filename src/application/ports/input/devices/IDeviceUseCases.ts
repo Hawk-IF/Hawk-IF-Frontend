@@ -11,9 +11,10 @@ import type {
 
 export interface IGetAllDevicesUseCase {
   execute(
-    params?: PaginationParams,
-    search?: string,
-    rooms_id?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      rooms_id?: string[];
+    },
   ): Promise<
     PaginatedResult<{ device: Device; room: Room | null; campus: Campus }>
   >;

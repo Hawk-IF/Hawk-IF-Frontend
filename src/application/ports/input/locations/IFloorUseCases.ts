@@ -10,8 +10,9 @@ import type {
 
 export interface IGetAllFloorsUseCase {
   execute(
-    params?: PaginationParams,
-    search?: string,
-    sections_id?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      sections_id?: string[];
+    },
   ): Promise<PaginatedResult<{ floor: Floor; section: Section }>>;
 }

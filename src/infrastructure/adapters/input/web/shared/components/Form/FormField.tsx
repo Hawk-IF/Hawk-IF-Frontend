@@ -19,8 +19,10 @@ type TextFieldProps<
   label?: string;
   placeholder: string;
   icon?: LucideIcon;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "number";
   autoComplete?: string;
+  min?: number;
+  max?: number;
 };
 
 export default function FormField<
@@ -35,6 +37,8 @@ export default function FormField<
   icon: Icon,
   type = "text",
   autoComplete,
+  min,
+  max,
 }: TextFieldProps<TInput, TContext, TOutput>) {
   const id = useId();
   const [showPassword, setShowPassword] = useState(false);
@@ -68,6 +72,8 @@ export default function FormField<
               type={inputType}
               placeholder={placeholder}
               autoComplete={autoComplete}
+              min={type === "number" ? min : undefined}
+              max={type === "number" ? max : undefined}
               aria-invalid={fieldState.invalid}
               className={`
                                 h-12 rounded-lg

@@ -29,7 +29,7 @@ export default function ListDevicesPage() {
       defaultValues={DevicesFiltersDefaultValues}
       columns={DevicesColumns}
       useListing={useFindDevices}
-      renderFilters={(form) => <DevicesFilters control={form.control} />}
+      renderFilters={() => <DevicesFilters />}
       createAction={{
         label: "Criar Dispositivo",
         route: routes.CREATE_DEVICE.path,

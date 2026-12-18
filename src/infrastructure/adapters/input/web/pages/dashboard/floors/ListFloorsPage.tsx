@@ -29,7 +29,7 @@ export default function ListFloorsPage() {
       defaultValues={FloorsFiltersDefaultValues}
       columns={FloorsColumns}
       useListing={useFindFloors}
-      renderFilters={(form) => <FloorsFilters control={form.control} />}
+      renderFilters={() => <FloorsFilters />}
       createAction={{
         label: "Criar Andar",
         route: routes.CREATE_FLOOR.path,

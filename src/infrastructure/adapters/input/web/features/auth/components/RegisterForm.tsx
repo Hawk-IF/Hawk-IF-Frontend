@@ -50,14 +50,10 @@ export default function RegisterForm() {
     name: "institutionId",
   });
 
-  useEffect(() => {
-    form.setValue("campusId", "", {
-      shouldValidate: form.formState.isSubmitted,
-    });
-  }, [selectedInstitutionId, form]);
-
   const institutionsQuery = useInstitutionsInfinite();
-  const campusesQuery = useCampusInfinite(selectedInstitutionId);
+  const campusesQuery = useCampusInfinite({
+    institution_id: selectedInstitutionId,
+  });
 
   const institutionOptions = useMemo(() => {
     return (
@@ -161,6 +157,11 @@ export default function RegisterForm() {
             }
             icon={Landmark}
             options={institutionOptions}
+            onValueChange={() => {
+              form.setValue("campusId", "", {
+                shouldValidate: form.formState.isSubmitted,
+              });
+            }}
             disabled={institutionsQuery.isLoading}
             hasNextPage={institutionsQuery.hasNextPage}
             isFetchingNextPage={institutionsQuery.isFetchingNextPage}

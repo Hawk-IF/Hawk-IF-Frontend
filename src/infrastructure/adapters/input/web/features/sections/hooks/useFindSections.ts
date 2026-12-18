@@ -9,14 +9,6 @@ type FindSectionsParams = PaginationParams & SectionsFiltersOutput;
 export const useFindSections = (params: FindSectionsParams) => {
   return useQuery({
     queryKey: ["Sections", "Find", params],
-    queryFn: () =>
-      useCaseDependencies.getAllSections.execute(
-        {
-          limit: params.limit,
-          offset: params.offset,
-        },
-        params.search,
-        params.campuses_id,
-      ),
+    queryFn: () => useCaseDependencies.getAllSections.execute(params),
   });
 };

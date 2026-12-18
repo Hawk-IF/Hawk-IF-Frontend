@@ -13,6 +13,7 @@ import { FileSearchCorner, Pencil } from "lucide-react";
 
 import { createListingActionsColumn } from "@web/shared/utils/listing/CreateListingActionsColumn";
 import { listingFeatures } from "@web/shared/constants/listing";
+import { DevicesTypesEnumMapper } from "@web/shared/utils/mappers/DevicesTypesEnumMapper";
 
 export type DeviceListItem = {
   device: Device;
@@ -36,7 +37,8 @@ export const DevicesColumns: ColumnDef<
   },
   {
     id: "type",
-    accessorFn: (row): unknown => row.device.type,
+    accessorFn: (row): unknown =>
+      row.device.type ? DevicesTypesEnumMapper.map(row.device.type) : "-",
     header: "Tipo de dispositivo",
   },
   {

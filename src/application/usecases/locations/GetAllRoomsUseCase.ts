@@ -22,32 +22,41 @@ class GetAllRoomsUseCase implements IGetAllRoomsUseCase {
   constructor(private readonly RoomRepository: IRoomRepository) {}
 
   async execute(
-    params?: PaginationParams,
-    search?: string,
-    sections_id?: string[],
-    floors_id?: string[],
-    status?: string[],
+    params?: PaginationParams & {
+      search?: string;
+      sections_id?: string[];
+      floors_id?: string[];
+      status?: string[];
+    },
   ): Promise<PaginatedResult<{ room: Room; floor: Floor; section: Section }>> {
+    const {
+      limit,
+      offset,
+      search,
+      sections_id,
+      floors_id,
+      status: statusInput,
+    } = params ?? {};
+
     const name =
       typeof search === "string" && search.trim() ? search.trim() : undefined;
 
-    const validStatus = status?.filter(
+    const status = statusInput?.filter(
       (item): item is RoomsStatus => item !== null,
     );
-    const validSections = sections_id?.map((item) =>
+    const sections = sections_id?.map((item) =>
       Section.reconstruct(new UUID(item)),
     );
-    const validFloors = floors_id?.map((item) =>
-      Floor.reconstruct(new UUID(item)),
-    );
+    const floors = floors_id?.map((item) => Floor.reconstruct(new UUID(item)));
 
-    return await this.RoomRepository.findAll(
-      params,
+    return await this.RoomRepository.findAll({
+      limit,
+      offset,
       name,
-      validStatus,
-      validFloors,
-      validSections,
-    );
+      status,
+      floors,
+      sections,
+    });
   }
 }
 

@@ -1,10 +1,7 @@
 import { useMemo } from "react";
-import type { Control } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
-import type {
-  FloorsFiltersInput,
-  FloorsFiltersOutput,
-} from "@web/features/floors/schemas/FloorsSchema";
+import type { FloorsFiltersInput } from "@web/features/floors/schemas/FloorsSchema";
 
 import { useSectionsInfinite } from "@web/shared/hooks/useSectionsInfinite";
 
@@ -13,11 +10,9 @@ import FormMultiSelect from "@web/shared/components/Form/FormMultiSelect";
 
 import { Search } from "lucide-react";
 
-type FloorsFiltersProps = {
-  control: Control<FloorsFiltersInput, unknown, FloorsFiltersOutput>;
-};
+export function FloorsFilters() {
+  const { control } = useFormContext<FloorsFiltersInput>();
 
-export function FloorsFilters({ control }: FloorsFiltersProps) {
   const sectionsQuery = useSectionsInfinite();
 
   const sectionsOptions = useMemo(

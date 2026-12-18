@@ -3,19 +3,21 @@ import useCaseDependencies from "@/src/core/di/UseCaseDependencies";
 
 const LIMIT = 20;
 
-export const useFloorsInfinite = (sections_id?: string[]) => {
+type TParams = {
+  search?: string;
+  sections_id?: string[];
+};
+
+export const useFloorsInfinite = (params?: TParams) => {
   return useInfiniteQuery({
-    queryKey: ["floors", "infinite", sections_id],
+    queryKey: ["floors", "infinite", params],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      useCaseDependencies.getAllFloors.execute(
-        {
-          offset: pageParam,
-          limit: LIMIT,
-        },
-        undefined,
-        sections_id,
-      ),
+      useCaseDependencies.getAllFloors.execute({
+        offset: pageParam,
+        limit: LIMIT,
+        ...params,
+      }),
     getNextPageParam: (lastPage, allPages) => {
       const items = lastPage.data;
       const loadedCount = allPages.flatMap((page) => page.data).length;

@@ -44,49 +44,57 @@ type DevicePayload = {
 
 class DeviceRepository extends BaseRepository implements IDeviceRepository {
   async findAll(
-    paginationParams?: PaginationParams,
+    params?: PaginationParams & {
+      name?: string;
+      rooms?: Room[];
+    },
   ): Promise<
     PaginatedResult<{ device: Device; room: Room | null; campus: Campus }>
   > {
-    return this.handlePaginatedRequest(async ({ offset, limit }) => {
-      const { data } = await this.api.get<PaginatedResult<DeviceResponse>>(
-        "/devices",
-        {
-          params: { offset, limit },
-        },
-      );
+    const { limit, offset } = params ?? {};
 
-      return {
-        total: data.total,
-        data: data.data.map((element) => {
-          return {
-            device: Device.reconstruct(
-              new UUID(element.id),
-              element.name,
-              element.ip,
-              element.mask,
-              element.room ? new UUID(element.room.id) : null,
-              new UUID(element.campus.id),
-              DevicesTypesEnumMapper.map(element.type)!,
-            ),
-            room: element.room
-              ? Room.reconstruct(
-                  new UUID(element.room.id),
-                  element.name,
-                  undefined,
-                  undefined,
-                  element.room.number,
-                )
-              : null,
-            campus: Campus.reconstruct(
-              new UUID(element.campus.id),
-              element.campus.name,
-              element.campus.acronym,
-            ),
-          };
-        }),
-      };
-    }, paginationParams);
+    return this.handlePaginatedRequest(
+      async ({ offset, limit }) => {
+        const { data } = await this.api.get<PaginatedResult<DeviceResponse>>(
+          "/devices",
+          {
+            params: { offset, limit },
+          },
+        );
+
+        return {
+          total: data.total,
+          data: data.data.map((element) => {
+            return {
+              device: Device.reconstruct(
+                new UUID(element.id),
+                element.name,
+                element.ip,
+                element.mask,
+                element.room ? new UUID(element.room.id) : null,
+                new UUID(element.campus.id),
+                DevicesTypesEnumMapper.map(element.type)!,
+              ),
+              room: element.room
+                ? Room.reconstruct(
+                    new UUID(element.room.id),
+                    element.name,
+                    undefined,
+                    undefined,
+                    element.room.number,
+                  )
+                : null,
+              campus: Campus.reconstruct(
+                new UUID(element.campus.id),
+                element.campus.name,
+                element.campus.acronym,
+              ),
+            };
+          }),
+        };
+      },
+      { limit, offset },
+    );
   }
 
   async findById(

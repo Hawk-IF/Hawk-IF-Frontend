@@ -9,13 +9,6 @@ type FindCampusesParams = PaginationParams & CampusesFiltersOutput;
 export const useFindCampuses = (params: FindCampusesParams) => {
   return useQuery({
     queryKey: ["Campuses", "Find", params],
-    queryFn: () =>
-      useCaseDependencies.getAllCampuses.execute(
-        {
-          limit: params.limit,
-          offset: params.offset,
-        },
-        params.institution_id,
-      ),
+    queryFn: () => useCaseDependencies.getAllCampuses.execute(params),
   });
 };
